@@ -151,6 +151,7 @@ public class SuggestCommand {
             Issue.Fields.Project.SCIS,
             user.getId(),
             priority,
+            null,
             null
         );
         if(issue == null) throw NO_JIRA.create();
