@@ -2,6 +2,7 @@ package me.manossef.scissors.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.LiteralMessage;
+import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -24,13 +25,20 @@ import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.entities.channel.Channel;
 import net.dv8tion.jda.api.entities.channel.middleman.GuildChannel;
+import net.dv8tion.jda.api.entities.channel.unions.GuildChannelUnion;
+import net.dv8tion.jda.api.interactions.commands.OptionMapping;
+import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
+import net.dv8tion.jda.api.interactions.commands.build.SubcommandData;
+import net.dv8tion.jda.api.interactions.commands.build.SubcommandGroupData;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.BinaryOperator;
 import java.util.function.IntFunction;
 import java.util.function.UnaryOperator;
 
+import static net.dv8tion.jda.api.interactions.commands.build.Commands.slash;
 import static net.dv8tion.jda.api.utils.MarkdownUtil.monospace;
 
 public class ConfigCommand {
@@ -138,27 +146,32 @@ public class ConfigCommand {
         "You cannot see or edit the bot's options for a server channel from outside the server it's in"));
     private static final DynamicCommandExceptionType NO_PERMS_IN_TARGET_CHANNEL = new DynamicCommandExceptionType(channel -> new LiteralMessage(
         "You need to have the \"Manage Channel\" or \"Administrator\" permission in " + channel + " to edit the bot's options for it"));
+    private static final SimpleCommandExceptionType INVALID_VALUE_TYPE =  new SimpleCommandExceptionType(new LiteralMessage(
+        "That value is not valid for this option"));
 
-    public static void register(CommandDispatcher<CommandSource> dispatcher) {
+    public static void register(CommandDispatcher<CommandSource> dispatcher, List<SlashCommandData> slashCommands) {
         String baseLiteral = "config";
+        String server = "server";
+        String channelLiteral = "channel";
         dispatcher.register(Commands.literal(baseLiteral)
             .then(Commands.literal("dump")
                 .requires(Commands.devRestricted())
                 .executes(context -> dumpConfig(context.getSource()))
             )
             .then(optionsArguments(Commands.literal("global"), context -> new OptionContext(Either.ofLeft(OptionContext.Source.GLOBAL))).requires(Commands.devRestricted()))
-            .then(optionsArguments(Commands.literal("server"), context -> new OptionContext(Either.ofLeft(OptionContext.Source.GUILD)))
+            .then(optionsArguments(Commands.literal(server), context -> new OptionContext(Either.ofLeft(OptionContext.Source.GUILD)))
                 .then(optionsArguments(Commands.argument("id", LongArgumentType.longArg()), context -> {
                     Guild guild = Scissors.DISCORD_API.getGuildById(LongArgumentType.getLong(context, "id"));
                     if(guild == null) throw Commands.GUILD_NOT_FOUND.create();
                     return new OptionContext(Either.ofRight(Either.ofLeft(guild)));
                 }).requires(Commands.devRestricted()))
             )
-            .then(optionsArguments(Commands.literal("channel"), context -> new OptionContext(Either.ofLeft(OptionContext.Source.CHANNEL)))
+            .then(optionsArguments(Commands.literal(channelLiteral), context -> new OptionContext(Either.ofLeft(OptionContext.Source.CHANNEL)))
                 .then(optionsArguments(Commands.argument("channel", ChannelArgumentType.channel()), context -> new OptionContext(Either.ofRight(Either.ofRight(context.getArgument("channel", Channel.class))))))
             )
         );
-        HelpCommand.addLine(baseLiteral, s -> "Queries or edits the bot's settings.");
+        String description = "Queries or edits the bot's settings.";
+        HelpCommand.addLine(baseLiteral, s -> description);
         HelpCommand.addLiteral(baseLiteral, source -> {
             Channel channel = source.channel();
             return String.format("""
@@ -200,6 +213,82 @@ public class ConfigCommand {
                 monospace("channel <channel>"),
                 monospace("<#ID>"));
         }, new String[0], ActionRow.of(Button.primary("1", "All Options")));
+        String dump = "dump";
+        String get = "get";
+        String set = "set";
+        String reset = "reset";
+        String explicit = "explicit";
+        String remove = "remove";
+        slashCommands.add(slash(baseLiteral, description).addSubcommandGroups(
+            new SubcommandGroupData(server, "Queries or edits the bot's settings for this server.").addSubcommands(
+                new SubcommandData(dump, "Returns the values of all options for this server."),
+                new SubcommandData(get, "Queries the effective value of an option for this server."),
+                new SubcommandData(set, "Edits the value of an option for this server."),
+                new SubcommandData(reset, "Resets all options for this server."),
+                new SubcommandData(explicit, "Queries the explicitly applied value of an option for this server."),
+                new SubcommandData(remove, "Removes the explicitly applied value of an option for this server.")
+            ),
+            new SubcommandGroupData(channelLiteral, "Queries or edits the bot's settings for a channel.").addSubcommands(
+                new SubcommandData(dump, "Returns the values of all options for a channel."),
+                new SubcommandData(get, "Queries the effective value of an option for a channel."),
+                new SubcommandData(set, "Edits the value of an option for a channel."),
+                new SubcommandData(reset, "Resets all options for a channel."),
+                new SubcommandData(explicit, "Queries the explicitly applied value of an option for a channel."),
+                new SubcommandData(remove, "Removes the explicitly applied value of an option for a channel.")
+            )
+        ));
+        Commands.registerSlashCommand(baseLiteral + " " + server + " " + dump, source -> getAllOptions(source, new OptionContext(Either.ofLeft(OptionContext.Source.GUILD))));
+        Commands.registerSlashCommand(baseLiteral + " " + server + " " + get, source -> getOptionValue(source, Options.valueOf(source.event().getOption("option", OptionMapping::getAsString)), new OptionContext(Either.ofLeft(OptionContext.Source.GUILD)), true));
+        Commands.registerSlashCommand(baseLiteral + " " + server + " " + set, source -> {
+            Option<?> option = Options.valueOf(source.event().getOption("option", OptionMapping::getAsString));
+            Object value;
+            try {
+                value = option.getArgumentType().parse(new StringReader(source.event().getOption("value", OptionMapping::getAsString)));
+            } catch(CommandSyntaxException e) {
+                throw INVALID_VALUE_TYPE.create();
+            }
+            setOptionValue(source, option.castValue(value), new OptionContext(Either.ofLeft(OptionContext.Source.GUILD)));
+        });
+        Commands.registerSlashCommand(baseLiteral + " " + server + " " + reset, source -> resetOptions(source, new OptionContext(Either.ofLeft(OptionContext.Source.GUILD))));
+        Commands.registerSlashCommand(baseLiteral + " " + server + " " + explicit, source -> getOptionValue(source, Options.valueOf(source.event().getOption("option", OptionMapping::getAsString)), new OptionContext(Either.ofLeft(OptionContext.Source.GUILD)), false));
+        Commands.registerSlashCommand(baseLiteral + " " + server + " " + remove, source -> removeExplicitOptionValue(source, Options.valueOf(source.event().getOption("option", OptionMapping::getAsString)), new OptionContext(Either.ofLeft(OptionContext.Source.GUILD))));
+        Commands.registerSlashCommand(baseLiteral + " " + channelLiteral + " " + dump, source -> {
+            GuildChannelUnion channel = source.event().getOption("channel", OptionMapping::getAsChannel);
+            OptionContext optionContext = channel == null ? new OptionContext(Either.ofLeft(OptionContext.Source.CHANNEL)) : new OptionContext(Either.ofRight(Either.ofRight(channel)));
+            getAllOptions(source, optionContext);
+        });
+        Commands.registerSlashCommand(baseLiteral + " " + channelLiteral + " " + get, source -> {
+            GuildChannelUnion channel = source.event().getOption("channel", OptionMapping::getAsChannel);
+            OptionContext optionContext = channel == null ? new OptionContext(Either.ofLeft(OptionContext.Source.CHANNEL)) : new OptionContext(Either.ofRight(Either.ofRight(channel)));
+            getOptionValue(source, Options.valueOf(source.event().getOption("option", OptionMapping::getAsString)), optionContext, true);
+        });
+        Commands.registerSlashCommand(baseLiteral + " " + channelLiteral + " " + set, source -> {
+            Option<?> option = Options.valueOf(source.event().getOption("option", OptionMapping::getAsString));
+            Object value;
+            try {
+                value = option.getArgumentType().parse(new StringReader(source.event().getOption("value", OptionMapping::getAsString)));
+            } catch(CommandSyntaxException e) {
+                throw INVALID_VALUE_TYPE.create();
+            }
+            GuildChannelUnion channel = source.event().getOption("channel", OptionMapping::getAsChannel);
+            OptionContext optionContext = channel == null ? new OptionContext(Either.ofLeft(OptionContext.Source.CHANNEL)) : new OptionContext(Either.ofRight(Either.ofRight(channel)));
+            setOptionValue(source, option.castValue(value), optionContext);
+        });
+        Commands.registerSlashCommand(baseLiteral + " " + channelLiteral + " " + reset, source -> {
+            GuildChannelUnion channel = source.event().getOption("channel", OptionMapping::getAsChannel);
+            OptionContext optionContext = channel == null ? new OptionContext(Either.ofLeft(OptionContext.Source.CHANNEL)) : new OptionContext(Either.ofRight(Either.ofRight(channel)));
+            resetOptions(source, optionContext);
+        });
+        Commands.registerSlashCommand(baseLiteral + " " + channelLiteral + " " + explicit, source -> {
+            GuildChannelUnion channel = source.event().getOption("channel", OptionMapping::getAsChannel);
+            OptionContext optionContext = channel == null ? new OptionContext(Either.ofLeft(OptionContext.Source.CHANNEL)) : new OptionContext(Either.ofRight(Either.ofRight(channel)));
+            getOptionValue(source, Options.valueOf(source.event().getOption("option", OptionMapping::getAsString)), optionContext, false);
+        });
+        Commands.registerSlashCommand(baseLiteral + " " + channelLiteral + " " + remove, source -> {
+            GuildChannelUnion channel = source.event().getOption("channel", OptionMapping::getAsChannel);
+            OptionContext optionContext = channel == null ? new OptionContext(Either.ofLeft(OptionContext.Source.CHANNEL)) : new OptionContext(Either.ofRight(Either.ofRight(channel)));
+            removeExplicitOptionValue(source, Options.valueOf(source.event().getOption("option", OptionMapping::getAsString)), optionContext);
+        });
     }
 
     private static ArgumentBuilder<CommandSource, ?> optionsArguments(ArgumentBuilder<CommandSource, ?> argument, OptionContextFunction optionContext) {
