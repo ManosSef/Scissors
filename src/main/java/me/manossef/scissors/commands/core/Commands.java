@@ -111,7 +111,7 @@ public class Commands {
         List<SlashCommandData> slashCommands = new ArrayList<>();
         CatFactCommand.register(dispatcher, slashCommands);
         CoinflipCommand.register(dispatcher, slashCommands);
-        ConfigCommand.register(dispatcher);
+        ConfigCommand.register(dispatcher, slashCommands);
         EchoCommand.register(dispatcher, slashCommands);
         HangmanCommand.register(dispatcher, slashCommands);
         InfoCommand.register(dispatcher, slashCommands);
