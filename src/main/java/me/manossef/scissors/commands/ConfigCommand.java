@@ -27,6 +27,7 @@ import net.dv8tion.jda.api.entities.channel.Channel;
 import net.dv8tion.jda.api.entities.channel.middleman.GuildChannel;
 import net.dv8tion.jda.api.entities.channel.unions.GuildChannelUnion;
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
+import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
 import net.dv8tion.jda.api.interactions.commands.build.SubcommandData;
 import net.dv8tion.jda.api.interactions.commands.build.SubcommandGroupData;
@@ -222,19 +223,35 @@ public class ConfigCommand {
         slashCommands.add(slash(baseLiteral, description).addSubcommandGroups(
             new SubcommandGroupData(server, "Queries or edits the bot's settings for this server.").addSubcommands(
                 new SubcommandData(dump, "Returns the values of all options for this server."),
-                new SubcommandData(get, "Queries the effective value of an option for this server."),
-                new SubcommandData(set, "Edits the value of an option for this server."),
+                new SubcommandData(get, "Queries the effective value of an option for this server.")
+                    .addOption(OptionType.STRING, "option", "The option.", true),
+                new SubcommandData(set, "Edits the value of an option for this server.")
+                    .addOption(OptionType.STRING, "option", "The option.", true)
+                    .addOption(OptionType.STRING, "value", "The value to set the option to.", true),
                 new SubcommandData(reset, "Resets all options for this server."),
-                new SubcommandData(explicit, "Queries the explicitly applied value of an option for this server."),
+                new SubcommandData(explicit, "Queries the explicitly applied value of an option for this server.")
+                    .addOption(OptionType.STRING, "option", "The option.", true),
                 new SubcommandData(remove, "Removes the explicitly applied value of an option for this server.")
+                    .addOption(OptionType.STRING, "option", "The option.", true)
             ),
             new SubcommandGroupData(channelLiteral, "Queries or edits the bot's settings for a channel.").addSubcommands(
-                new SubcommandData(dump, "Returns the values of all options for a channel."),
-                new SubcommandData(get, "Queries the effective value of an option for a channel."),
-                new SubcommandData(set, "Edits the value of an option for a channel."),
-                new SubcommandData(reset, "Resets all options for a channel."),
-                new SubcommandData(explicit, "Queries the explicitly applied value of an option for a channel."),
+                new SubcommandData(dump, "Returns the values of all options for a channel.")
+                    .addOption(OptionType.CHANNEL, "channel", "The channel.", false),
+                new SubcommandData(get, "Queries the effective value of an option for a channel.")
+                    .addOption(OptionType.STRING, "option", "The option.", true)
+                    .addOption(OptionType.CHANNEL, "channel", "The channel.", false),
+                new SubcommandData(set, "Edits the value of an option for a channel.")
+                    .addOption(OptionType.STRING, "option", "The option.", true)
+                    .addOption(OptionType.STRING, "value", "The value to set the option to.", true)
+                    .addOption(OptionType.CHANNEL, "channel", "The channel.", false),
+                new SubcommandData(reset, "Resets all options for a channel.")
+                    .addOption(OptionType.CHANNEL, "channel", "The channel.", false),
+                new SubcommandData(explicit, "Queries the explicitly applied value of an option for a channel.")
+                    .addOption(OptionType.STRING, "option", "The option.", true)
+                    .addOption(OptionType.CHANNEL, "channel", "The channel.", false),
                 new SubcommandData(remove, "Removes the explicitly applied value of an option for a channel.")
+                    .addOption(OptionType.STRING, "option", "The option.", true)
+                    .addOption(OptionType.CHANNEL, "channel", "The channel.", false)
             )
         ));
         Commands.registerSlashCommand(baseLiteral + " " + server + " " + dump, source -> getAllOptions(source, new OptionContext(Either.ofLeft(OptionContext.Source.GUILD))));
