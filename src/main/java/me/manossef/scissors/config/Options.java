@@ -66,6 +66,10 @@ public class Options {
         return OPTIONS.values().toArray(new Option[0]);
     }
 
+    public static Option<?> valueOf(String name) {
+        return OPTIONS.get(name);
+    }
+
     static Option<?> getByName(String name) {
         Option<?> option = OPTIONS.get(name);
         if(option == null) {
