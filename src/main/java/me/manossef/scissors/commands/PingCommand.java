@@ -48,22 +48,6 @@ public class PingCommand {
             )
         );
         String description = "Pings Discord, measures the bot's reaction time, or replies with \"Pong!\"";
-        HelpCommand.addLine(baseLiteral, s -> description);
-        HelpCommand.addLiteral(baseLiteral, source -> {
-            Channel channel = source.channel();
-            return String.format("""
-                    Checks if or how quickly the bot replies to requests.
-                   
-                    Here are all available syntaxes for this command:
-                    - %s: Measures how long it takes for the bot to reply to this command in milliseconds.
-                    - %s: Measures how long it takes for the bot to reply to this command in nanoseconds.
-                    - %s: Pings Discord's API.
-                    - %s: Replies with "Pong!\"""",
-                Commands.format(baseLiteral, channel),
-                Commands.format(baseLiteral + " nanos", channel),
-                Commands.format(baseLiteral + " discord", channel),
-                Commands.format(baseLiteral + " pong", channel));
-        });
         String millis = "millis";
         slashCommands.add(slash(baseLiteral, description).addSubcommands(
             new SubcommandData(millis, "Measures the bot's reaction time in milliseconds."),
@@ -73,6 +57,34 @@ public class PingCommand {
         Commands.registerSlashCommand(baseLiteral + " " + nanos, source -> pingUser(source, true));
         Commands.registerSlashCommand(baseLiteral + " " + discord, PingCommand::pingDiscord);
         Commands.registerSlashCommand(baseLiteral + " " + pong, PingCommand::pong);
+        HelpCommand.addLine(baseLiteral, s -> description);
+        HelpCommand.addLiteral(baseLiteral, source -> {
+            Channel channel = source.channel();
+            return String.format("""
+                Checks if or how quickly the bot replies to requests.
+               
+                Here are all available syntaxes for this command:
+                - %s: Measures how long it takes for the bot to reply to this command in milliseconds.
+                - %s: Measures how long it takes for the bot to reply to this command in nanoseconds.
+                - %s: Pings Discord's API.
+                - %s: Replies with "Pong!\"""",
+                Commands.format(baseLiteral, channel),
+                Commands.format(baseLiteral + " nanos", channel),
+                Commands.format(baseLiteral + " discord", channel),
+                Commands.format(baseLiteral + " pong", channel));
+        });
+        HelpCommand.addSlash(baseLiteral, source -> String.format("""
+            Checks if or how quickly the bot replies to requests.
+            
+            The command has the following subcommands:
+            - %s: Measures how long it takes for the bot to reply to this command in milliseconds.
+            - %s: Measures how long it takes for the bot to reply to this command in nanoseconds.
+            - %s: Pings Discord's API.
+            - %s: Replies with "Pong!\"""",
+            monospace("/" + baseLiteral + " " + millis),
+            monospace("/" + baseLiteral + " " + nanos),
+            monospace("/" + baseLiteral + " " + discord),
+            monospace("/" + baseLiteral + " " + pong)));
     }
 
     private static int pingUser(CommandSource source, boolean nanos) throws CommandSyntaxException {

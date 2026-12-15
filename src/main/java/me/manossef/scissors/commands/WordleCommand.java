@@ -16,6 +16,7 @@ import net.dv8tion.jda.api.interactions.commands.build.SubcommandData;
 import java.util.List;
 
 import static net.dv8tion.jda.api.interactions.commands.build.Commands.slash;
+import static net.dv8tion.jda.api.utils.MarkdownUtil.monospace;
 
 public class WordleCommand {
     private static final SimpleCommandExceptionType CANNOT_START = new SimpleCommandExceptionType(new LiteralMessage("Cannot start Wordle games in this session. Please yell at " + Messages.MY_MENTION + " to restart me"));
@@ -37,24 +38,33 @@ public class WordleCommand {
             )
         );
         String description = "Starts a game of Wordle.";
-        HelpCommand.addLine(baseLiteral, s -> description);
-        HelpCommand.addLiteral(baseLiteral, source -> {
-            Channel channel = source.channel();
-            return String.format("""
-                    Starts a game of Wordle. A message that will keep track of your progress is posted after this command is run. Replying to that message with a 5-letter word will guess that word, causing the bot to edit the message \
-                    to reveal the colors for each letter in the word.
-                    
-                    Here are all available syntaxes for this command:
-                    - %s: Starts a normal game of Wordle.
-                    - %s: Starts a game of Wordle in hard mode, which works like the hard mode in the New York Times' Wordle.""",
-                Commands.format(baseLiteral, channel),
-                Commands.format(baseLiteral + " hard", channel)
-            );
-        });
         String normal = "normal";
         slashCommands.add(slash(baseLiteral, description).addSubcommands(new SubcommandData(normal, description), new SubcommandData(hard, description)));
         Commands.registerSlashCommand(baseLiteral + " " + normal, source -> startWordle(source, false));
         Commands.registerSlashCommand(baseLiteral + " " + hard, source -> startWordle(source, true));
+        HelpCommand.addLine(baseLiteral, s -> description);
+        HelpCommand.addLiteral(baseLiteral, source -> {
+            Channel channel = source.channel();
+            return String.format("""
+                Starts a game of Wordle. A message that will keep track of your progress is posted after this command is run. Replying to that message with a 5-letter word will guess that word, causing the bot to edit the message \
+                to reveal the colors for each letter in the word.
+                
+                Here are all available syntaxes for this command:
+                - %s: Starts a normal game of Wordle.
+                - %s: Starts a game of Wordle in hard mode, which works like the hard mode in the New York Times' Wordle.""",
+                Commands.format(baseLiteral, channel),
+                Commands.format(baseLiteral + " hard", channel)
+            );
+        });
+        HelpCommand.addSlash(baseLiteral, source -> String.format("""
+            Starts a game of Wordle. A message that will keep track of your progress is posted after this command is run. Replying to that message with a 5-letter word will guess that word, causing the bot to edit the message \
+            to reveal the colors for each letter in the word.
+        
+            This command has the following subcommands:
+            - %s: Starts a normal game of Wordle.
+            - %s: Starts a game of Wordle in hard mode, which works like the hard mode in the New York Times' Wordle.""",
+            monospace("/" + baseLiteral + " " + normal),
+            monospace("/" + baseLiteral + " " + hard)));
     }
 
     private static int startWordle(CommandSource source, boolean hardMode) throws CommandSyntaxException {

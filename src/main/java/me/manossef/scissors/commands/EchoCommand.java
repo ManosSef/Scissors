@@ -26,6 +26,7 @@ import java.util.Collections;
 import java.util.List;
 
 import static net.dv8tion.jda.api.interactions.commands.build.Commands.slash;
+import static net.dv8tion.jda.api.utils.MarkdownUtil.monospace;
 
 public class EchoCommand {
     private static final SimpleCommandExceptionType CANNOT_DELETE = new SimpleCommandExceptionType(new LiteralMessage("Cannot delete this type of message"));
@@ -55,16 +56,24 @@ public class EchoCommand {
             )
         );
         String description = "Posts a message as the bot.";
-        HelpCommand.addLine(baseLiteral, s -> description);
-        HelpCommand.addLiteral(baseLiteral, source -> String.format("""
-                Deletes your command message and posts a new message with the provided text as the bot.
-                
-                Syntax: %s
-                
-                Fails when the bot doesn't have permission to delete messages. Always fails when used in a DM.""",
-            Commands.format(baseLiteral + " <text>", source.channel())));
         slashCommands.add(slash(baseLiteral, description).addOption(OptionType.STRING, text, "The message to post.", true));
         Commands.registerSlashCommand(baseLiteral, source -> echo(source, source.event().getOption(text, OptionMapping::getAsString)));
+        HelpCommand.addLine(baseLiteral, s -> description);
+        HelpCommand.addLiteral(baseLiteral, source -> String.format("""
+            Deletes your command message and posts a new message with the provided text as the bot.
+            
+            Syntax: %s
+            
+            Fails when the bot doesn't have permission to delete messages. Always fails when used in a DM.""",
+            Commands.format(baseLiteral + " <text>", source.channel())));
+        HelpCommand.addSlash(baseLiteral, source -> String.format("""
+            Deletes your command message and posts a new message with the provided text as the bot.
+            
+            The command has the following option:
+            - %s: The message to post.
+            
+            Fails when the bot doesn't have permission to delete messages. Always fails when used in a DM.""",
+            monospace(text)));
     }
 
     private static int echo(CommandSource source, String message, Channel channel) throws CommandSyntaxException {
@@ -78,7 +87,7 @@ public class EchoCommand {
                 .setAllowedMentions(Collections.emptyList())
                 : messageChannel.sendMessage(message).setAllowedMentions(Collections.emptyList());
             toCreate.queue();
-            sSource.sendEphemeralSuccess("Posted the specified message");
+            sSource.sendEphemeralSuccess("Posted the specified message", true);
             return 2;
         }
         if(!(source instanceof ChatCommandSource pSource)) throw new IllegalStateException("Did someone add a third type of source?");

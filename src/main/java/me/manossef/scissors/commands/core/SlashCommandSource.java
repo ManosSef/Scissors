@@ -32,8 +32,8 @@ public record SlashCommandSource(SlashCommandInteractionEvent event) implements 
             .setAllowedMentions(Collections.emptyList()).queue();
     }
 
-    public void sendEphemeralSuccess(String message) {
-        this.event.reply(Messages.truncateCommandResponse(Emojis.WHITE_HEAVY_CHECK_MARK.getFormatted() + " " + message, LOGGER))
+    public void sendEphemeralSuccess(String message, boolean feedback) {
+        this.event.reply(Messages.truncateCommandResponse((feedback ? Emojis.WHITE_HEAVY_CHECK_MARK.getFormatted() + " " : "") + message, LOGGER))
             .setAllowedMentions(Collections.emptyList()).setEphemeral(true).queue();
     }
 
@@ -52,6 +52,11 @@ public record SlashCommandSource(SlashCommandInteractionEvent event) implements 
     public void sendSuccess(String message, boolean feedback, MessageTopLevelComponent... components) {
         this.event.reply(new MessageCreateBuilder().setContent(Messages.truncateCommandResponse((feedback ? Emojis.WHITE_HEAVY_CHECK_MARK.getFormatted() + " " : "") + message, LOGGER))
             .addComponents(components).build()).setAllowedMentions(Collections.emptyList()).queue();
+    }
+
+    public void sendEphemeralSuccess(String message, boolean feedback, MessageTopLevelComponent... components) {
+        this.event.reply(new MessageCreateBuilder().setContent(Messages.truncateCommandResponse((feedback ? Emojis.WHITE_HEAVY_CHECK_MARK.getFormatted() + " " : "") + message, LOGGER))
+            .addComponents(components).build()).setAllowedMentions(Collections.emptyList()).setEphemeral(true).queue();
     }
 
     @Override

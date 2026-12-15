@@ -2,6 +2,7 @@ package me.manossef.scissors.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import me.manossef.scissors.LazilyFormattedText;
 import me.manossef.scissors.Scissors;
 import me.manossef.scissors.commands.core.CommandSource;
 import me.manossef.scissors.commands.core.Commands;
@@ -21,10 +22,12 @@ public class CatFactCommand {
             .executes(context -> getCatFact(context.getSource()))
         );
         String description = "Replies with a random fact about cats.";
-        HelpCommand.addLine(baseLiteral, s -> description);
-        HelpCommand.addLiteral(baseLiteral, s -> "Replies with a random fact about cats. Facts are sourced from https://catfact.ninja/fact.");
         slashCommands.add(slash(baseLiteral, description));
         Commands.registerSlashCommand(baseLiteral, CatFactCommand::getCatFact);
+        HelpCommand.addLine(baseLiteral, s -> description);
+        LazilyFormattedText help = s -> "Replies with a random fact about cats. Facts are sourced from https://catfact.ninja/fact.";
+        HelpCommand.addLiteral(baseLiteral, help);
+        HelpCommand.addSlash(baseLiteral, help);
     }
 
     private static int getCatFact(CommandSource source) throws CommandSyntaxException {

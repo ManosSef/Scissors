@@ -14,6 +14,7 @@ import java.util.List;
 
 import static net.dv8tion.jda.api.interactions.commands.build.Commands.slash;
 import static net.dv8tion.jda.api.utils.MarkdownUtil.bold;
+import static net.dv8tion.jda.api.utils.MarkdownUtil.monospace;
 
 public class CoinflipCommand {
     public static void register(CommandDispatcher<CommandSource> dispatcher, List<SlashCommandData> slashCommands) {
@@ -30,26 +31,34 @@ public class CoinflipCommand {
             )
         );
         String description = "Flips a coin.";
-        HelpCommand.addLine(baseLiteral, s -> description);
-        HelpCommand.addLiteral(baseLiteral, source -> {
-            Channel channel = source.channel();
-            return String.format("""
-                    Flips a coin and returns either %s or %s.
-                    
-                    Here are all available syntaxes for this command:
-                    - %s: Flips a coin.
-                    - %s: Flips a coin with no funny business.""",
-                bold("heads"),
-                bold("tails"),
-                Commands.format(baseLiteral, channel),
-                Commands.format(baseLiteral + " nofunnybusiness", channel));
-        });
         slashCommands.add(slash(baseLiteral, description).addOption(OptionType.BOOLEAN, nofunnybusiness, "Whether the coin should be flipped with no funny business."));
         Commands.registerSlashCommand(baseLiteral, source -> {
             Boolean serious = source.event().getOption(nofunnybusiness, OptionMapping::getAsBoolean);
             if(serious == null || !serious) flipCoin(source);
             else flipCoinNoFunnyBusiness(source);
         });
+        HelpCommand.addLine(baseLiteral, s -> description);
+        HelpCommand.addLiteral(baseLiteral, source -> {
+            Channel channel = source.channel();
+            return String.format("""
+                Flips a coin and returns either %s or %s.
+                
+                Here are all available syntaxes for this command:
+                - %s: Flips a coin.
+                - %s: Flips a coin with no funny business.""",
+                bold("heads"),
+                bold("tails"),
+                Commands.format(baseLiteral, channel),
+                Commands.format(baseLiteral + " nofunnybusiness", channel));
+        });
+        HelpCommand.addSlash(baseLiteral, source -> String.format("""
+            Flips a coin and returns either %s or %s.
+            
+            The command has the following option:
+            - %s: Controls whether the coin should be flipped with no funny business. Can be true or false, and defaults to false.""",
+            bold("heads"),
+            bold("tails"),
+            monospace(nofunnybusiness)));
     }
 
     private static int flipCoin(CommandSource source) {

@@ -19,6 +19,7 @@ import java.util.List;
 
 import static net.dv8tion.jda.api.interactions.commands.build.Commands.slash;
 import static net.dv8tion.jda.api.utils.MarkdownUtil.bold;
+import static net.dv8tion.jda.api.utils.MarkdownUtil.monospace;
 
 public class SquaredleCommand {
     private static final SimpleCommandExceptionType CONFIG_NOT_FOUND = new SimpleCommandExceptionType(new LiteralMessage("Failed to get the daily Squaredle puzzle configuration"));
@@ -33,19 +34,6 @@ public class SquaredleCommand {
             )
         );
         String description = "Displays information about today's Squaredle puzzle.";
-        HelpCommand.addLine(baseLiteral, s -> description);
-        HelpCommand.addLiteral(baseLiteral, source -> {
-            Channel channel = source.channel();
-            return String.format("""
-                    Provides information about today's Squaredle (https://squaredle.app/) puzzle. Displays the grid with emoji, and reports the word count (including the number of words of each length), the bonus word count, a hint for the \
-                    Bonus Word of the Day (the same as in-game), the difficulty, and the author.
-                    
-                    Here are the available syntaxes for this command:
-                    - %s: Provides information about today's Squaredle puzzle.
-                    - %s: Provides information about today's Squaredle Express puzzle.""",
-                Commands.format(baseLiteral, channel),
-                Commands.format(baseLiteral + " xp", channel));
-        });
         String daily = "daily";
         slashCommands.add(slash(baseLiteral, description).addSubcommands(
             new SubcommandData(daily, "Displays information about today's Squaredle puzzle."),
@@ -53,6 +41,28 @@ public class SquaredleCommand {
         ));
         Commands.registerSlashCommand(baseLiteral + " " + daily, source -> sendDailySquaredle(source, false));
         Commands.registerSlashCommand(baseLiteral + " " + xp, source -> sendDailySquaredle(source, true));
+        HelpCommand.addLine(baseLiteral, s -> description);
+        HelpCommand.addLiteral(baseLiteral, source -> {
+            Channel channel = source.channel();
+            return String.format("""
+                Provides information about today's Squaredle (https://squaredle.app/) puzzle. Displays the grid with emoji, and reports the word count (including the number of words of each length), the bonus word count, a hint for the \
+                Bonus Word of the Day (the same as in-game), the difficulty, and the author.
+                
+                Here are the available syntaxes for this command:
+                - %s: Provides information about today's Squaredle puzzle.
+                - %s: Provides information about today's Squaredle Express puzzle.""",
+                Commands.format(baseLiteral, channel),
+                Commands.format(baseLiteral + " xp", channel));
+        });
+        HelpCommand.addSlash(baseLiteral, source -> String.format("""
+            Provides information about today's Squaredle (https://squaredle.app/) puzzle. Displays the grid with emoji, and reports the word count (including the number of words of each length), the bonus word count, a hint for the \
+            Bonus Word of the Day (the same as in-game), the difficulty, and the author.
+        
+            This command has the following subcommands:
+            - %s: Provides information about today's Squaredle puzzle.
+            - %s: Provides information about today's Squaredle Express puzzle.""",
+            monospace("/" + baseLiteral + " " + daily),
+            monospace("/" + baseLiteral + " " + xp)));
     }
 
     private static int sendDailySquaredle(CommandSource source, boolean xp) throws CommandSyntaxException {
