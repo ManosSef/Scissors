@@ -140,10 +140,11 @@ public class SuggestCommand {
     }
 
     private static int createIssue(CommandSource source, Issue.Fields.Issuetype type, String summary, User user, Issue.Fields.Priority priority) throws CommandSyntaxException {
-        if(!(source instanceof ChatCommandSource pSource)) throw Commands.TEMP_NO_SLASH.create();  // TODO temp temp temp
+        String description = "Reported by " + user.getName() + " (" + user.getId() + ")";
+        if(source instanceof ChatCommandSource pSource) description += "\nOriginal message: " + pSource.commandMessage().getJumpUrl();
         Issue issue = Scissors.JIRA_API.createIssue(
             summary,
-            "Reported by " + user.getName() + " (" + user.getId() + ")\nOriginal message: " + pSource.commandMessage().getJumpUrl(),
+            description,
             type,
             Issue.Fields.Project.SCIS,
             user.getId(),
