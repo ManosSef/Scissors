@@ -39,21 +39,6 @@ public class TicTacToeCommand {
             )
         );
         String description = "Starts a tic-tac-toe game between you and the bot or another user.";
-        HelpCommand.addLine(baseLiteral, s -> description);
-        HelpCommand.addLiteral(baseLiteral, source -> {
-            Channel channel = source.channel();
-            return String.format("""
-                    Starts a game of tic-tac-toe between you and the bot or the specified user.
-                    
-                    Here are all available syntaxes for this command:
-                    - %s: Starts a game of tic-tac-toe between you and the bot.
-                    - %s: Starts a game of tic-tac-toe between you and the specified user. Fails if the specified user does not exist in the server, is the same as the user running the command, or is a bot other than Scissors.
-                    
-                    For the %s argument, you can use a user ID or a mention (ping) of the user in question.""",
-                Commands.format(baseLiteral + " bot", channel),
-                Commands.format(baseLiteral + " <opponent>", channel),
-                monospace("<opponent>"));
-        });
         String user = "user";
         slashCommands.add(slash(baseLiteral, description)
             .addSubcommands(
@@ -62,6 +47,31 @@ public class TicTacToeCommand {
             ));
         Commands.registerSlashCommand(baseLiteral + " " + bot, TicTacToeCommand::startBotTicTacToeGame);
         Commands.registerSlashCommand(baseLiteral + " " + user, source -> startTicTacToeGame(source, Objects.requireNonNull(source.event().getOption(opponent, OptionMapping::getAsUser))));
+        HelpCommand.addLine(baseLiteral, s -> description);
+        HelpCommand.addLiteral(baseLiteral, source -> {
+            Channel channel = source.channel();
+            return String.format("""
+                Starts a game of tic-tac-toe between you and the bot or the specified user.
+                
+                Here are all available syntaxes for this command:
+                - %s: Starts a game of tic-tac-toe between you and the bot.
+                - %s: Starts a game of tic-tac-toe between you and the specified user. Fails if the specified user does not exist in the server, is the same as the user running the command, or is a bot other than Scissors.
+                
+                For the %s argument, you can use a user ID or a mention (ping) of the user in question.""",
+                Commands.format(baseLiteral + " bot", channel),
+                Commands.format(baseLiteral + " <opponent>", channel),
+                monospace("<opponent>"));
+        });
+        HelpCommand.addSlash(baseLiteral, source -> String.format("""
+            Starts a game of tic-tac-toe between you and the bot or the specified user.
+            
+            This command has the following subcommands:
+            - %s: Starts a game of tic-tac-toe between you and the bot.
+            - %s: Starts a game of tic-tac-toe between you and the specified user. Fails if the specified user does not exist in the server, is the same as the user running the command, or is a bot other than Scissors. Has the following option:
+              - %s: The user to play against.""",
+            monospace("/" + baseLiteral + " " + bot),
+            monospace("/" + baseLiteral + " " + user),
+            monospace(opponent)));
     }
 
     private static int startBotTicTacToeGame(CommandSource source) {

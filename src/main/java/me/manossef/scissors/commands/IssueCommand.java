@@ -32,20 +32,32 @@ public class IssueCommand {
             )
         );
         String description = "Fetches a work item from the bot's internal Jira instance and shows information about it.";
+        slashCommands.add(slash(baseLiteral, description).addOption(OptionType.INTEGER, number, "The issue number.", true));
+        Commands.registerSlashCommand(baseLiteral, source -> getIssue(source, "SCIS-" + source.event().getOption(number, OptionMapping::getAsInt)));
         HelpCommand.addLine(baseLiteral, s -> description);
         HelpCommand.addLiteral(baseLiteral, source -> String.format("""
-                Fetches a work item from the bot's internal Jira instance and displays information about it with an embed. The work item to be fetched has the key %s, where %s is the specified number.
-                
-                The embed is colored gray if the work item is unresolved, green if it's resolved as "Done" and red if it's resolved with any other resolution.
-                
-                Syntax: %s
-                
-                Fails if there is no work item with the specified number.""",
+            Fetches a work item from the bot's internal Jira instance and displays information about it with an embed. The work item to be fetched has the key %s, where %s is the specified number.
+            
+            The embed is colored gray if the work item is unresolved, green if it's resolved as "Done" and red if it's resolved with any other resolution.
+            
+            Syntax: %s
+            
+            Fails if there is no work item with the specified number.""",
             monospace("SCIS-<#>"),
             monospace("<#>"),
             Commands.format(baseLiteral + " <number>", source.channel())));
-        slashCommands.add(slash(baseLiteral, description).addOption(OptionType.INTEGER, number, "The issue number.", true));
-        Commands.registerSlashCommand(baseLiteral, source -> getIssue(source, "SCIS-" + source.event().getOption(number, OptionMapping::getAsInt)));
+        HelpCommand.addSlash(baseLiteral, source -> String.format("""
+            Fetches a work item from the bot's internal Jira instance and displays information about it with an embed. The work item to be fetched has the key %s, where %s is the specified number.
+            
+            The embed is colored gray if the work item is unresolved, green if it's resolved as "Done" and red if it's resolved with any other resolution.
+            
+            The command has the following option:
+            - %s: The work item number.
+            
+            Fails if there is no work item with the specified number.""",
+            monospace("SCIS-<#>"),
+            monospace("<#>"),
+            monospace(number)));
     }
 
     private static int getIssue(CommandSource source, String issueKey) throws CommandSyntaxException {

@@ -69,23 +69,6 @@ public class SuggestCommand {
             )
         );
         String description = "Posts a suggestion for the bot.";
-        HelpCommand.addLine(baseLiteral, s -> description);
-        HelpCommand.addLiteral(baseLiteral, source -> {
-            Channel channel = source.channel();
-            return String.format("""
-                    Posts a suggestion or bug report for the bot. A work item with the provided summary is created in the bot's internal Jira instance for %s to eventually take a look at.
-                    
-                    Here are the available syntaxes for this command:
-                    - %s: Creates a work item with the "Bug" issue type. This should be used to report bugs.
-                    - %s: Creates a work item with the "New Feature" issue type. This should be used to suggest new features to be added to the bot.
-                    - %s: Creates a work item with the "Improvement" issue type. This should be used to suggest improvements to the bot's existing features.
-                    
-                    Fails if the provided summary is longer than 255 characters, or if anything else goes wrong while trying to submit the work item.""",
-                Messages.MY_MENTION,
-                Commands.format(baseLiteral + " bug <summary>", channel),
-                Commands.format(baseLiteral + " feature <summary>", channel),
-                Commands.format(baseLiteral + " improvement <summary>", channel));
-        });
         slashCommands.add(slash(baseLiteral, description).addSubcommands(
             new SubcommandData(bug, description).addOption(OptionType.STRING, summary, "The suggestion.", true),
             new SubcommandData(feature, description).addOption(OptionType.STRING, summary, "The suggestion.", true),
@@ -94,6 +77,40 @@ public class SuggestCommand {
         Commands.registerSlashCommand(baseLiteral + " " + bug, source -> createIssue(source, Issue.Fields.Issuetype.BUG, source.event().getOption(summary, OptionMapping::getAsString), source.user(), null));
         Commands.registerSlashCommand(baseLiteral + " " + feature, source -> createIssue(source, Issue.Fields.Issuetype.FEATURE, source.event().getOption(summary, OptionMapping::getAsString), source.user(), null));
         Commands.registerSlashCommand(baseLiteral + " " + improvement, source -> createIssue(source, Issue.Fields.Issuetype.IMPROVEMENT, source.event().getOption(summary, OptionMapping::getAsString), source.user(), null));
+        HelpCommand.addLine(baseLiteral, s -> description);
+        HelpCommand.addLiteral(baseLiteral, source -> {
+            Channel channel = source.channel();
+            return String.format("""
+                Posts a suggestion or bug report for the bot. A work item with the provided summary is created in the bot's internal Jira instance for %s to eventually take a look at.
+                
+                Here are the available syntaxes for this command:
+                - %s: Creates a work item with the "Bug" issue type. This should be used to report bugs.
+                - %s: Creates a work item with the "New Feature" issue type. This should be used to suggest new features to be added to the bot.
+                - %s: Creates a work item with the "Improvement" issue type. This should be used to suggest improvements to the bot's existing features.
+                
+                Fails if the provided summary is longer than 255 characters, or if anything else goes wrong while trying to submit the work item.""",
+                Messages.MY_MENTION,
+                Commands.format(baseLiteral + " bug <summary>", channel),
+                Commands.format(baseLiteral + " feature <summary>", channel),
+                Commands.format(baseLiteral + " improvement <summary>", channel));
+        });
+        HelpCommand.addSlash(baseLiteral, source -> String.format("""
+            Posts a suggestion or bug report for the bot. A work item with the provided summary is created in the bot's internal Jira instance for %s to eventually take a look at.
+            
+            All subcommands have the following option:
+            - %s: The suggestion.
+            
+            This command has the following subcommands:
+            - %s: Creates a work item with the "Bug" issue type. This should be used to report bugs.
+            - %s: Creates a work item with the "New Feature" issue type. This should be used to suggest new features to be added to the bot.
+            - %s: Creates a work item with the "Improvement" issue type. This should be used to suggest improvements to the bot's existing features.
+            
+            Fails if the provided summary is longer than 255 characters, or if anything else goes wrong while trying to submit the work item.""",
+            Messages.MY_MENTION,
+            monospace(summary),
+            monospace("/" + baseLiteral + " " + bug),
+            monospace("/" + baseLiteral + " " + feature),
+            monospace("/" + baseLiteral + " " + improvement)));
     }
 
     private static ArgumentBuilder<CommandSource, ?> argumentsForIssueType(String literal, Issue.Fields.Issuetype type, boolean withUser) {
