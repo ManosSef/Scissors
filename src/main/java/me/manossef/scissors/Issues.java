@@ -61,7 +61,7 @@ public class Issues {
     public static String getStackTrace(Throwable exception) {
         StringBuilder stackTrace = new StringBuilder();
         for(StackTraceElement element : exception.getStackTrace())
-            stackTrace.append("\t").append("at ").append(element.toString()).append("\n");
+            stackTrace.append("at ").append(element.toString()).append("\n");
         return stackTrace.toString();
     }
 }
