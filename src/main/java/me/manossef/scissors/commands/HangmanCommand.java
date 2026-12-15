@@ -4,9 +4,9 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.LiteralMessage;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import me.manossef.scissors.ChatCommandSource;
+import me.manossef.scissors.Commands;
 import me.manossef.scissors.Messages;
-import me.manossef.scissors.commands.core.CommandSource;
-import me.manossef.scissors.commands.core.Commands;
 import me.manossef.scissors.puzzles.Hangman;
 import net.dv8tion.jda.api.entities.channel.Channel;
 import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
@@ -20,7 +20,7 @@ import static net.dv8tion.jda.api.utils.MarkdownUtil.monospace;
 public class HangmanCommand {
     private static final SimpleCommandExceptionType CANNOT_START = new SimpleCommandExceptionType(new LiteralMessage("Cannot start hangman games in this session. Please yell at " + Messages.MY_MENTION + " to restart me"));
 
-    public static void register(CommandDispatcher<CommandSource> dispatcher, List<SlashCommandData> slashCommands) {
+    public static void register(CommandDispatcher<ChatCommandSource> dispatcher, List<SlashCommandData> slashCommands) {
         String baseLiteral = "hangman";
         String hard = "hard";
         String impossible = "impossible";
@@ -41,7 +41,7 @@ public class HangmanCommand {
         Commands.registerSlashCommand(baseLiteral + " " + impossible, source -> startHangman(source, Hangman.Difficulty.IMPOSSIBLE));
         HelpCommand.addLine(baseLiteral, description);
         HelpCommand.addLiteral(baseLiteral, source -> {
-            Channel channel = source.channel();
+            Channel channel = source.commandMessage().getChannel();
             return String.format("""
                 Starts a game of hangman. A message that will keep track of your progress is posted after this command is run. Replying to that message with a letter or a word will guess that letter or word, causing the bot to edit the message \
                 to reveal any appearances of the guessed letter or whether the guessed word is correct.
@@ -67,10 +67,10 @@ public class HangmanCommand {
             monospace("/" + baseLiteral + " " + impossible)));
     }
 
-    private static int startHangman(CommandSource source, Hangman.Difficulty difficulty) throws CommandSyntaxException {
+    private static int startHangman(ChatCommandSource source, Hangman.Difficulty difficulty) throws CommandSyntaxException {
         if(Hangman.canStart()) {
             source.sendSuccess("Starting a game of hangman of " + difficulty.toString().toLowerCase() + " difficulty", true);
-            new Hangman(source.channel(), difficulty);
+            new Hangman(source.commandMessage().getChannel(), difficulty);
             return 1;
         }
         throw CANNOT_START.create();

@@ -4,8 +4,8 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.LiteralMessage;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-import me.manossef.scissors.commands.core.CommandSource;
-import me.manossef.scissors.commands.core.Commands;
+import me.manossef.scissors.ChatCommandSource;
+import me.manossef.scissors.Commands;
 import me.manossef.scissors.squaredle.PuzzleData;
 import me.manossef.scissors.squaredle.PuzzleUtil;
 import me.manossef.scissors.squaredle.TodayConfig;
@@ -24,7 +24,7 @@ import static net.dv8tion.jda.api.utils.MarkdownUtil.monospace;
 public class SquaredleCommand {
     private static final SimpleCommandExceptionType CONFIG_NOT_FOUND = new SimpleCommandExceptionType(new LiteralMessage("Failed to get the daily Squaredle puzzle configuration"));
 
-    public static void register(CommandDispatcher<CommandSource> dispatcher, List<SlashCommandData> slashCommands) {
+    public static void register(CommandDispatcher<ChatCommandSource> dispatcher, List<SlashCommandData> slashCommands) {
         String baseLiteral = "squaredle";
         String xp = "xp";
         dispatcher.register(Commands.literal(baseLiteral)
@@ -43,7 +43,7 @@ public class SquaredleCommand {
         Commands.registerSlashCommand(baseLiteral + " " + xp, source -> sendDailySquaredle(source, true));
         HelpCommand.addLine(baseLiteral, description);
         HelpCommand.addLiteral(baseLiteral, source -> {
-            Channel channel = source.channel();
+            Channel channel = source.commandMessage().getChannel();
             return String.format("""
                 Provides information about today's Squaredle (https://squaredle.app/) puzzle. Displays the grid with emoji, and reports the word count (including the number of words of each length), the bonus word count, a hint for the \
                 Bonus Word of the Day (the same as in-game), the difficulty, and the author.
@@ -65,7 +65,7 @@ public class SquaredleCommand {
             monospace("/" + baseLiteral + " " + xp)));
     }
 
-    private static int sendDailySquaredle(CommandSource source, boolean xp) throws CommandSyntaxException {
+    private static int sendDailySquaredle(ChatCommandSource source, boolean xp) throws CommandSyntaxException {
         try {
             TodayConfig todayConfig = TodayConfigReader.readTodayPuzzleConfig();
             if(todayConfig == null) throw CONFIG_NOT_FOUND.create();

@@ -5,9 +5,9 @@ import com.mojang.brigadier.LiteralMessage;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import me.manossef.scissors.ChatCommandSource;
+import me.manossef.scissors.Commands;
 import me.manossef.scissors.Messages;
-import me.manossef.scissors.commands.core.CommandSource;
-import me.manossef.scissors.commands.core.Commands;
 import me.manossef.scissors.puzzles.Wordle;
 import net.dv8tion.jda.api.entities.channel.Channel;
 import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
@@ -21,7 +21,7 @@ import static net.dv8tion.jda.api.utils.MarkdownUtil.monospace;
 public class WordleCommand {
     private static final SimpleCommandExceptionType CANNOT_START = new SimpleCommandExceptionType(new LiteralMessage("Cannot start Wordle games in this session. Please yell at " + Messages.MY_MENTION + " to restart me"));
 
-    public static void register(CommandDispatcher<CommandSource> dispatcher, List<SlashCommandData> slashCommands) {
+    public static void register(CommandDispatcher<ChatCommandSource> dispatcher, List<SlashCommandData> slashCommands) {
         String baseLiteral = "wordle";
         String hard = "hard";
         dispatcher.register(Commands.literal(baseLiteral)
@@ -44,7 +44,7 @@ public class WordleCommand {
         Commands.registerSlashCommand(baseLiteral + " " + hard, source -> startWordle(source, true));
         HelpCommand.addLine(baseLiteral, description);
         HelpCommand.addLiteral(baseLiteral, source -> {
-            Channel channel = source.channel();
+            Channel channel = source.commandMessage().getChannel();
             return String.format("""
                 Starts a game of Wordle. A message that will keep track of your progress is posted after this command is run. Replying to that message with a 5-letter word will guess that word, causing the bot to edit the message \
                 to reveal the colors for each letter in the word.
@@ -67,19 +67,19 @@ public class WordleCommand {
             monospace("/" + baseLiteral + " " + hard)));
     }
 
-    private static int startWordle(CommandSource source, boolean hardMode) throws CommandSyntaxException {
+    private static int startWordle(ChatCommandSource source, boolean hardMode) throws CommandSyntaxException {
         if(Wordle.canStart()) {
             source.sendSuccess("Starting a game of Wordle" + (hardMode ? " in hard mode" : ""), true);
-            new Wordle(source.channel(), hardMode);
+            new Wordle(source.commandMessage().getChannel(), hardMode);
             return 1;
         }
         throw CANNOT_START.create();
     }
 
-    private static int startWordle(CommandSource source, boolean hardMode, String answer) throws CommandSyntaxException {
+    private static int startWordle(ChatCommandSource source, boolean hardMode, String answer) throws CommandSyntaxException {
         if(Wordle.canStart()) {
             source.sendSuccess("Starting a game of Wordle" + (hardMode ? " in hard mode" : ""), true);
-            new Wordle(source.channel(), hardMode, answer);
+            new Wordle(source.commandMessage().getChannel(), hardMode, answer);
             return 1;
         }
         throw CANNOT_START.create();
