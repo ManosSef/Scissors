@@ -37,7 +37,7 @@ public class CoinflipCommand {
             if(serious == null || !serious) flipCoin(source);
             else flipCoinNoFunnyBusiness(source);
         });
-        HelpCommand.addLine(baseLiteral, s -> description);
+        HelpCommand.addLine(baseLiteral, description);
         HelpCommand.addLiteral(baseLiteral, source -> {
             Channel channel = source.channel();
             return String.format("""

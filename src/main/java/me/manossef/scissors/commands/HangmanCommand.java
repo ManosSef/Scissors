@@ -39,7 +39,7 @@ public class HangmanCommand {
         Commands.registerSlashCommand(baseLiteral + " " + normal, source -> startHangman(source, Hangman.Difficulty.NORMAL));
         Commands.registerSlashCommand(baseLiteral + " " + hard, source -> startHangman(source, Hangman.Difficulty.HARD));
         Commands.registerSlashCommand(baseLiteral + " " + impossible, source -> startHangman(source, Hangman.Difficulty.IMPOSSIBLE));
-        HelpCommand.addLine(baseLiteral, s -> description);
+        HelpCommand.addLine(baseLiteral, description);
         HelpCommand.addLiteral(baseLiteral, source -> {
             Channel channel = source.channel();
             return String.format("""

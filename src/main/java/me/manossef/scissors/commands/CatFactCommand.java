@@ -24,7 +24,7 @@ public class CatFactCommand {
         String description = "Replies with a random fact about cats.";
         slashCommands.add(slash(baseLiteral, description));
         Commands.registerSlashCommand(baseLiteral, CatFactCommand::getCatFact);
-        HelpCommand.addLine(baseLiteral, s -> description);
+        HelpCommand.addLine(baseLiteral, description);
         LazilyFormattedText help = s -> "Replies with a random fact about cats. Facts are sourced from https://catfact.ninja/fact.";
         HelpCommand.addLiteral(baseLiteral, help);
         HelpCommand.addSlash(baseLiteral, help);

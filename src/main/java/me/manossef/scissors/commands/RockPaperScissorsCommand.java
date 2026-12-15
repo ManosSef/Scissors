@@ -64,7 +64,7 @@ public class RockPaperScissorsCommand {
         Commands.registerSlashCommand(baseLiteral + " " + rock, source -> rockPaperScissors(source, RockPaperScissors.Move.ROCK));
         Commands.registerSlashCommand(baseLiteral + " " + scissors, source -> rockPaperScissors(source, RockPaperScissors.Move.SCISSORS));
         Commands.registerSlashCommand(baseLiteral + " " + user, source -> startRockPaperScissorsGame(source, Objects.requireNonNull(source.event().getOption(opponent, OptionMapping::getAsUser))));
-        HelpCommand.addLine(baseLiteral, s -> description, alias);
+        HelpCommand.addLine(baseLiteral, description, alias);
         HelpCommand.addLiteral(baseLiteral, source -> {
             Channel channel = source.channel();
             return String.format("""
@@ -92,7 +92,7 @@ public class RockPaperScissorsCommand {
             monospace("/" + baseLiteral + " " + rock),
             monospace("/" + baseLiteral + " " + scissors),
             monospace("/" + baseLiteral + " " + user),
-            monospace(opponent)), alias);
+            monospace(opponent)));
     }
 
     private static int rockPaperScissors(CommandSource source, RockPaperScissors.Move move) {

@@ -18,22 +18,25 @@ import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
 import java.util.*;
 
 import static net.dv8tion.jda.api.interactions.commands.build.Commands.slash;
+import static net.dv8tion.jda.api.utils.MarkdownUtil.monospace;
 
 public class HelpCommand {
     private static final String BASE_LITERAL = "help";
     private static final LiteralArgumentBuilder<CommandSource> BASE_ARGUMENT = Commands.literal(BASE_LITERAL)
-        .executes(context -> showHelpMessage(context.getSource(), false));
+        .executes(context -> showHelpMessage(context.getSource()));
     private static final Set<LazilyFormattedText> LINES = new HashSet<>();
-    private static final Map<String, HelpMessage> SLASH_MESSAGES = new HashMap<>();
+    private static final Map<String, HelpMessage> SLASH_MESSAGES = new TreeMap<>();
 
-    public static void addLine(String baseLiteral, LazilyFormattedText line, String... aliases) {
+    public static void addLine(String baseLiteral, String line, String... aliases) {
         LINES.add(source -> {
             StringBuilder builder = new StringBuilder();
+            if(source instanceof SlashCommandSource)
+                return builder.append(monospace("/" + baseLiteral)).append(" - ").append(line).toString();
             Channel channel = source.channel();
             builder.append(Commands.format(baseLiteral, channel));
             for(String alias : aliases)
                 builder.append("/").append(Commands.format(alias, channel));
-            builder.append(" - ").append(line.format(source));
+            builder.append(" - ").append(line);
             return builder.toString();
         });
     }
@@ -64,7 +67,7 @@ public class HelpCommand {
 
     public static void register(CommandDispatcher<CommandSource> dispatcher, List<SlashCommandData> slashCommands) {
         String description = "Shows all available commands or explains a command.";
-        addLine(BASE_LITERAL, s -> description);
+        addLine(BASE_LITERAL, description);
         addLiteral(BASE_LITERAL, source -> {
             Channel channel = source.channel();
             return String.format("""
@@ -82,28 +85,30 @@ public class HelpCommand {
             Hold on, that's how you got here though, right? Why did I even say all that?""");
         dispatcher.register(BASE_ARGUMENT);
         slashCommands.add(slash(BASE_LITERAL, description));
-        Commands.registerSlashCommand(BASE_LITERAL, source -> showHelpMessage(source, true));
+        Commands.registerSlashCommand(BASE_LITERAL, HelpCommand::showSlashHelpMessage);
     }
 
-    private static int showHelpMessage(CommandSource source, boolean addDropdown) {
-        StringBuilder builder = new StringBuilder();
-        builder.append("All available commands are listed below. To learn more about a command, use ")
-            .append(Commands.format("help <command>", source.channel())).append(".");
-        for(LazilyFormattedText line : LINES)
-            builder.append("\n- ").append(line.format(source));
-        if(addDropdown) {
-            StringSelectMenu.Builder selection = StringSelectMenu.create("help");
-            for(Map.Entry<String, HelpMessage> entry : SLASH_MESSAGES.entrySet())
-                selection.addOption("/" + entry.getKey(), entry.getKey());
-            if(source instanceof SlashCommandSource sSource) sSource.sendEphemeralSuccess(builder.toString(), false, ActionRow.of(selection.build()));
-            else source.sendSuccess(builder.toString(), false, ActionRow.of(selection.build()));
-        } else if(source instanceof SlashCommandSource sSource) sSource.sendEphemeralSuccess(builder.toString(), false);
-        else source.sendSuccess(builder.toString(), false);
+    private static int showHelpMessage(CommandSource source) {
+        StringBuilder builder = new StringBuilder("All available commands are listed below. To learn more about a command, use ");
+        builder.append(Commands.format("help <command>", source.channel())).append(".");
+        for(String line : LINES.stream().map(l -> l.format(source)).sorted().toList())
+            builder.append("\n- ").append(line);
+        source.sendSuccess(builder.toString(), false);
         return LINES.size();
     }
 
+    private static void showSlashHelpMessage(SlashCommandSource source) {
+        StringBuilder builder = new StringBuilder("All available commands are listed below. To learn more about a command, select it in the dropdown below.");
+        for(String line : LINES.stream().map(l -> l.format(source)).sorted().toList())
+            builder.append("\n- ").append(line);
+        StringSelectMenu.Builder selection = StringSelectMenu.create("help");
+        for(Map.Entry<String, HelpMessage> entry : SLASH_MESSAGES.entrySet())
+            selection.addOption("/" + entry.getKey(), entry.getKey());
+        source.sendEphemeralSuccess(builder.toString(), false, ActionRow.of(selection.build()));
+    }
+
     public static String editMessageForCommand(Message message, String baseLiteral) {
-        return "/" + baseLiteral + "\n\n" + SLASH_MESSAGES.get(baseLiteral).helpText.format(ChatCommandSource.of(message));
+        return monospace("/" + baseLiteral) + "\n\n" + SLASH_MESSAGES.get(baseLiteral).helpText.format(ChatCommandSource.of(message));
     }
 
     private static int showHelpForCommand(CommandSource source, String baseLiteral, LazilyFormattedText helpText, String[] aliases, MessageTopLevelComponent... components) {

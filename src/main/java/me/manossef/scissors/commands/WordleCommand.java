@@ -42,7 +42,7 @@ public class WordleCommand {
         slashCommands.add(slash(baseLiteral, description).addSubcommands(new SubcommandData(normal, description), new SubcommandData(hard, description)));
         Commands.registerSlashCommand(baseLiteral + " " + normal, source -> startWordle(source, false));
         Commands.registerSlashCommand(baseLiteral + " " + hard, source -> startWordle(source, true));
-        HelpCommand.addLine(baseLiteral, s -> description);
+        HelpCommand.addLine(baseLiteral, description);
         HelpCommand.addLiteral(baseLiteral, source -> {
             Channel channel = source.channel();
             return String.format("""
