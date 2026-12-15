@@ -1,5 +1,7 @@
 package me.manossef.scissors.listeners;
 
+import me.manossef.scissors.Scissors;
+import me.manossef.scissors.commands.HelpCommand;
 import me.manossef.scissors.commands.InfoCommand;
 import me.manossef.scissors.commands.core.ChatCommandSource;
 import me.manossef.scissors.commands.core.Commands;
@@ -8,9 +10,9 @@ import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
+import net.dv8tion.jda.api.events.interaction.component.StringSelectInteractionEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
-import org.jetbrains.annotations.NotNull;
 
 public class CommandListener extends ListenerAdapter {
     @Override
@@ -30,10 +32,19 @@ public class CommandListener extends ListenerAdapter {
     }
 
     @Override
-    public void onButtonInteraction(@NotNull ButtonInteractionEvent event) {
+    public void onButtonInteraction(ButtonInteractionEvent event) {
         if(!event.getCustomId().equals("1")) return;
         event.getInteraction().deferEdit().queue();
         Message message = event.getMessage();
         message.reply(InfoCommand.getAllOptions(ChatCommandSource.of(message))).mentionRepliedUser(false).queue();
+    }
+
+    @Override
+    public void onStringSelectInteraction(StringSelectInteractionEvent event) {
+        Message message = event.getMessage();
+        if(!message.getAuthor().getId().equals(Scissors.DISCORD_API.getSelfUser().getId())) return;
+        event.getInteraction().deferEdit().queue();
+        String baseLiteral = event.getCustomId();
+        event.getInteraction().getHook().editOriginal(HelpCommand.editMessageForCommand(message, baseLiteral)).queue();
     }
 }

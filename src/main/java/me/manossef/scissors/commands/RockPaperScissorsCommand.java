@@ -52,21 +52,6 @@ public class RockPaperScissorsCommand {
         String alias = "rps";
         dispatcher.register(Commands.literal(alias).redirect(node));
         String description = "Plays rock paper scissors with the bot or starts a game of rock paper scissors with another user.";
-        HelpCommand.addLine(baseLiteral, s -> description, alias);
-        HelpCommand.addLiteral(baseLiteral, source -> {
-            Channel channel = source.channel();
-            return String.format("""
-                    Plays rock paper scissors with the bot or starts a game of rock paper scissors with another user.
-                    
-                    Here are all available syntaxes for this command:
-                    - %s: Rock paper scissors where your move is the specified move and the bot's move is random. Replies with the winner.
-                    - %s: Starts a game of rock paper scissors between you and the specified user. Fails if the specified user does not exist in the server, is the same as the user running the command, or is a bot.
-                    
-                    For the %s argument, you can use a user ID or a mention (ping) of the user in question.""",
-                Commands.format(baseLiteral + " (rock|paper|scissors)", channel),
-                Commands.format(baseLiteral + " <opponent>", channel),
-                monospace("<opponent>"));
-        }, alias);
         String user = "user";
         slashCommands.add(slash(baseLiteral, description)
             .addSubcommands(
@@ -79,6 +64,35 @@ public class RockPaperScissorsCommand {
         Commands.registerSlashCommand(baseLiteral + " " + rock, source -> rockPaperScissors(source, RockPaperScissors.Move.ROCK));
         Commands.registerSlashCommand(baseLiteral + " " + scissors, source -> rockPaperScissors(source, RockPaperScissors.Move.SCISSORS));
         Commands.registerSlashCommand(baseLiteral + " " + user, source -> startRockPaperScissorsGame(source, Objects.requireNonNull(source.event().getOption(opponent, OptionMapping::getAsUser))));
+        HelpCommand.addLine(baseLiteral, s -> description, alias);
+        HelpCommand.addLiteral(baseLiteral, source -> {
+            Channel channel = source.channel();
+            return String.format("""
+                Plays rock paper scissors with the bot or starts a game of rock paper scissors with another user.
+                
+                Here are all available syntaxes for this command:
+                - %s: Rock paper scissors where your move is the specified move and the bot's move is random. Replies with the winner.
+                - %s: Starts a game of rock paper scissors between you and the specified user. Fails if the specified user does not exist in the server, is the same as the user running the command, or is a bot.
+                
+                For the %s argument, you can use a user ID or a mention (ping) of the user in question.""",
+                Commands.format(baseLiteral + " (rock|paper|scissors)", channel),
+                Commands.format(baseLiteral + " <opponent>", channel),
+                monospace("<opponent>"));
+        }, alias);
+        HelpCommand.addSlash(baseLiteral, source -> String.format("""
+            Plays rock paper scissors with the bot or starts a game of rock paper scissors with another user.
+            
+            This command has the following subcommands:
+            - %s: Plays paper against the bot.
+            - %s: Plays rock against the bot.
+            - %s: Plays scissors against the bot.
+            - %s: Starts a game of rock paper scissors between you and the specified user. Fails if the specified user does not exist in the server, is the same as the user running the command, or is a bot. Has the following option:
+              - %s: The user to play against.""",
+            monospace("/" + baseLiteral + " " + paper),
+            monospace("/" + baseLiteral + " " + rock),
+            monospace("/" + baseLiteral + " " + scissors),
+            monospace("/" + baseLiteral + " " + user),
+            monospace(opponent)), alias);
     }
 
     private static int rockPaperScissors(CommandSource source, RockPaperScissors.Move move) {

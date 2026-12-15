@@ -172,48 +172,6 @@ public class ConfigCommand {
             )
         );
         String description = "Queries or edits the bot's settings.";
-        HelpCommand.addLine(baseLiteral, s -> description);
-        HelpCommand.addLiteral(baseLiteral, source -> {
-            Channel channel = source.channel();
-            return String.format("""
-                    Queries or edits the bot's configuration options.
-                    
-                    Option values can apply either to a whole server or to a specific channel. The effective value of an option for a channel is the value explicitly applied to it if any, or the value applied to the server if any, or the default value. \
-                    Option values persist across restarts of the bot.
-                    
-                    For all syntaxes, %12$s can be any one of the following:
-                    - %7$s: The command will apply to the whole server it was run in.
-                    - %8$s: The command will apply to the channel it was run in.
-                    - %13$s: The command will apply to the specified channel, so long as it's in the same server the command was run in. Channels can be specified either by their ID or by their mention (%14$s format).
-                    
-                    Here are all available syntaxes for this command:
-                    - %1$s: Returns the values of all options. For each option, the explicitly applied value is returned, falling back to the effective value if no explicit value exists.
-                    - %2$s: Returns the effective value of the specified option.
-                    - %3$s: Sets the value of the specified option to the specified value.
-                    - %4$s: Removes the explicitly applied values of all options.
-                    - %5$s: Returns the explicitly applied value of the specified option. Fails if this option has not been given an explicit value for this scope.
-                    - %6$s: Removes the explicitly applied value of the specified option. Fails if this option has not been given an explicit value for this scope.
-                    
-                    %9$s commands always fail if run in a DM.
-                    
-                    You need the "Manage Server" permission to run %9$s commands, and the "Manage Channel" permission in the respective channel to run %10$s commands.
-                    
-                    Use %11$s or click the button below to see all available options.""",
-                Commands.format(baseLiteral + " <scope>", channel),
-                Commands.format(baseLiteral + " <scope> <option>", channel),
-                Commands.format(baseLiteral + " <scope> <option> <value>", channel),
-                Commands.format(baseLiteral + " <scope> reset", channel),
-                Commands.format(baseLiteral + " <scope> explicit <option>", channel),
-                Commands.format(baseLiteral + " <scope> explicit remove <option>", channel),
-                monospace("server"),
-                monospace("channel"),
-                Commands.format(baseLiteral + " server ...", channel),
-                Commands.format(baseLiteral + " channel ...", channel),
-                Commands.format("info options", channel),
-                monospace("<scope>"),
-                monospace("channel <channel>"),
-                monospace("<#ID>"));
-        }, new String[0], ActionRow.of(Button.primary("1", "All Options")));
         String dump = "dump";
         String get = "get";
         String set = "set";
@@ -312,6 +270,80 @@ public class ConfigCommand {
             OptionContext optionContext = channel == null ? new OptionContext(Either.ofLeft(OptionContext.Source.CHANNEL)) : new OptionContext(Either.ofRight(Either.ofRight(channel)));
             removeExplicitOptionValue(source, Options.valueOf(source.event().getOption(optionOption, OptionMapping::getAsString)), optionContext);
         });
+        HelpCommand.addLine(baseLiteral, s -> description);
+        HelpCommand.addLiteral(baseLiteral, source -> {
+            Channel channel = source.channel();
+            return String.format("""
+                Queries or edits the bot's configuration options.
+                
+                Option values can apply either to a whole server or to a specific channel. The effective value of an option for a channel is the value explicitly applied to it if any, or the value applied to the server if any, or the default value. \
+                Option values persist across restarts of the bot.
+                
+                For all syntaxes, %10$s can be any one of the following:
+                - %7$s: The command will apply to the whole server it was run in, and always fail if run in a DM. You need the "Manage Server" permission to run commands in this scope.
+                - %8$s: The command will apply to the channel it was run in. You need the "Manage Channel" permission in that channel to run commands in this scope.
+                - %9$s: The command will apply to the specified channel, so long as it's in the same server the command was run in. Channels can be specified either by their ID or by their mention (%12$s format). You need the "Manage Channel" \
+                permission in the specified channel to run commands in this scope.
+                
+                Here are all available syntaxes for this command:
+                - %1$s: Returns the values of all options. For each option, the explicitly applied value is returned, falling back to the effective value if no explicit value exists.
+                - %2$s: Returns the effective value of the specified option.
+                - %3$s: Sets the value of the specified option to the specified value.
+                - %4$s: Removes the explicitly applied values of all options.
+                - %5$s: Returns the explicitly applied value of the specified option. Fails if this option has not been given an explicit value for this scope.
+                - %6$s: Removes the explicitly applied value of the specified option. Fails if this option has not been given an explicit value for this scope.
+                
+                Use %11$s or click the button below to see all available options.""",
+                Commands.format(baseLiteral + " <scope>", channel),
+                Commands.format(baseLiteral + " <scope> <option>", channel),
+                Commands.format(baseLiteral + " <scope> <option> <value>", channel),
+                Commands.format(baseLiteral + " <scope> reset", channel),
+                Commands.format(baseLiteral + " <scope> explicit <option>", channel),
+                Commands.format(baseLiteral + " <scope> explicit remove <option>", channel),
+                monospace("server"),
+                monospace("channel"),
+                monospace("channel <channel>"),
+                monospace("<scope>"),
+                Commands.format("info options", channel),
+                monospace("<#ID>"));
+        }, new String[0], ActionRow.of(Button.primary("1", "All Options")));
+        HelpCommand.addSlash(baseLiteral, source -> String.format("""
+            Queries or edits the bot's configuration options.
+            
+            Option values can apply either to a whole server or to a specific channel. The effective value of an option for a channel is the value explicitly applied to it if any, or the value applied to the server if any, or the default value. \
+            Option values persist across restarts of the bot.
+            
+            This command has the following subcommand groups:
+            - %1$s: Subcommands that apply to the whole server they are run in, and always fail if run in a DM. You need the "Manage Server" permission to run these.
+            - %2$s: Subcommands that apply to the channel they are run in. You need the "Manage Channel" permission in that channel to run these. These all have the following optional option:
+              - %3$s: Makes the subcommands apply to the specified channel instead, so long as it's in the same server they are run in.
+            
+            Each group has the following subcommands:
+            - %4$s: Returns the values of all options. For each option, the explicitly applied value is returned, falling back to the effective value if no explicit value exists.
+            - %5$s: Returns the effective value of the specified option. Has the following required option:
+              - %10$s: The option.
+            - %6$s: Sets the value of the specified option to the specified value. Has the following required options:
+              - %10$s: The option.
+              - %11$s: The value to set the option to.
+            - %7$s: Removes the explicitly applied values of all options.
+            - %8$s: Returns the explicitly applied value of the specified option. Fails if this option has not been given an explicit value for this scope. Has the following required option:
+              - %10$s: The option.
+            - %9$s: Removes the explicitly applied value of the specified option. Fails if this option has not been given an explicit value for this scope. Has the following required option:
+              - %10$s: The option.
+            
+            Use %12$s or click the button below to see all available options.""",
+            monospace("/" + baseLiteral + " " + server),
+            monospace("/" + baseLiteral + " " + channelLiteral),
+            monospace(channelOption),
+            monospace("<group> " + dump),
+            monospace("<group> " + get),
+            monospace("<group> " + set),
+            monospace("<group> " + reset),
+            monospace("<group> " + explicit),
+            monospace("<group> " + remove),
+            monospace(optionOption),
+            monospace(valueOption),
+            monospace("/info options")), new String[0], ActionRow.of(Button.primary("1", "All Options")));
     }
 
     private static ArgumentBuilder<CommandSource, ?> optionsArguments(ArgumentBuilder<CommandSource, ?> argument, OptionContextFunction optionContext) {

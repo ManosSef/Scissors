@@ -52,20 +52,6 @@ public class InfoCommand {
             )
         );
         String description = "Provides information about the bot.";
-        HelpCommand.addLine(baseLiteral, s -> description);
-        HelpCommand.addLiteral(baseLiteral, source -> {
-            Channel channel = source.channel();
-            return String.format("""
-                    Provides information about the bot.
-                    
-                    Here are the available syntaxes for this command:
-                    - %s: Makes the bot introduce itself.
-                    - %s: Posts the invite link to the bot's development server.
-                    - %s: Posts the link to the bot's GitHub repository.""",
-                Commands.format(baseLiteral, channel),
-                Commands.format(baseLiteral + " devserver", channel),
-                Commands.format(baseLiteral + " github", channel));
-        });
         String bot = "bot";
         slashCommands.add(slash(baseLiteral, description).addSubcommands(new SubcommandData(bot, description), new SubcommandData(devserver, description), new SubcommandData(github, description),
             new SubcommandData(options, description), new SubcommandData(servercount, description)));
@@ -74,19 +60,43 @@ public class InfoCommand {
         Commands.registerSlashCommand(baseLiteral + " " + github, InfoCommand::sendGithub);
         Commands.registerSlashCommand(baseLiteral + " " + options, InfoCommand::sendOptions);
         Commands.registerSlashCommand(baseLiteral + " " + servercount, InfoCommand::sendGuildCount);
+        HelpCommand.addLine(baseLiteral, s -> description);
+        HelpCommand.addLiteral(baseLiteral, source -> {
+            Channel channel = source.channel();
+            return String.format("""
+                Provides information about the bot.
+                
+                Here are the available syntaxes for this command:
+                - %s: Makes the bot introduce itself.
+                - %s: Posts the invite link to the bot's development server.
+                - %s: Posts the link to the bot's GitHub repository.""",
+                Commands.format(baseLiteral, channel),
+                Commands.format(baseLiteral + " devserver", channel),
+                Commands.format(baseLiteral + " github", channel));
+        });
+        HelpCommand.addSlash(baseLiteral, source -> String.format("""
+            Provides information about the bot.
+            
+            The command has the following subcommands:
+            - %s: Makes the bot introduce itself.
+            - %s: Posts the invite link to the bot's development server.
+            - %s: Posts the link to the bot's GitHub repository.""",
+            monospace("/" + baseLiteral + " " + bot),
+            monospace("/" + baseLiteral + " " + devserver),
+            monospace("/" + baseLiteral + " " + github)));
     }
 
     private static int sendGenericInfo(CommandSource source) {
         Channel channel = source.channel();
         source.sendSuccess(String.format("""
-                Hi! I'm a Discord bot that can do one or two things. Mostly cutting paper.
-                
-                I was created for a server called Chess Rock Community, a server full of amazing people my developer has interacted with for quite a long time and made a lot of inside jokes with. A few of them are integrated into me, \
-                so if you don't get them you either haven't been keeping up or have no idea what I'm talking about.
-                
-                I was created by %s. If this says "unknown user" for you, %s
-                
-                If you'd like to know what I can do, type %s. You can also type %s if you find something wrong with me, %s if you'd like to suggest a new feature for me, or %s if you have an idea for improving me.""",
+            Hi! I'm a Discord bot that can do one or two things. Mostly cutting paper.
+            
+            I was created for a server called Chess Rock Community, a server full of amazing people my developer has interacted with for quite a long time and made a lot of inside jokes with. A few of them are integrated into me, \
+            so if you don't get them you either haven't been keeping up or have no idea what I'm talking about.
+            
+            I was created by %s. If this says "unknown user" for you, %s
+            
+            If you'd like to know what I can do, type %s. You can also type %s if you find something wrong with me, %s if you'd like to suggest a new feature for me, or %s if you have an idea for improving me.""",
             Messages.MY_MENTION,
             italics("how did I get here?"),
             Commands.format("help", channel),
