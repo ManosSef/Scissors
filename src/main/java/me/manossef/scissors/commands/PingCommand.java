@@ -57,7 +57,7 @@ public class PingCommand {
         Commands.registerSlashCommand(baseLiteral + " " + nanos, source -> pingUser(source, true));
         Commands.registerSlashCommand(baseLiteral + " " + discord, PingCommand::pingDiscord);
         Commands.registerSlashCommand(baseLiteral + " " + pong, PingCommand::pong);
-        HelpCommand.addLine(baseLiteral, s -> description);
+        HelpCommand.addLine(baseLiteral, description);
         HelpCommand.addLiteral(baseLiteral, source -> {
             Channel channel = source.channel();
             return String.format("""

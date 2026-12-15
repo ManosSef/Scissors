@@ -75,7 +75,7 @@ public class SuggestCommand {
         Commands.registerSlashCommand(baseLiteral + " " + bug, source -> createIssue(source, Issue.Fields.Issuetype.BUG, source.event().getOption(summary, OptionMapping::getAsString), source.user(), null));
         Commands.registerSlashCommand(baseLiteral + " " + feature, source -> createIssue(source, Issue.Fields.Issuetype.FEATURE, source.event().getOption(summary, OptionMapping::getAsString), source.user(), null));
         Commands.registerSlashCommand(baseLiteral + " " + improvement, source -> createIssue(source, Issue.Fields.Issuetype.IMPROVEMENT, source.event().getOption(summary, OptionMapping::getAsString), source.user(), null));
-        HelpCommand.addLine(baseLiteral, s -> description);
+        HelpCommand.addLine(baseLiteral, description);
         HelpCommand.addLiteral(baseLiteral, source -> {
             Channel channel = source.channel();
             return String.format("""

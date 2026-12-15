@@ -270,7 +270,7 @@ public class ConfigCommand {
             OptionContext optionContext = channel == null ? new OptionContext(Either.ofLeft(OptionContext.Source.CHANNEL)) : new OptionContext(Either.ofRight(Either.ofRight(channel)));
             removeExplicitOptionValue(source, Options.valueOf(source.event().getOption(optionOption, OptionMapping::getAsString)), optionContext);
         });
-        HelpCommand.addLine(baseLiteral, s -> description);
+        HelpCommand.addLine(baseLiteral, description);
         HelpCommand.addLiteral(baseLiteral, source -> {
             Channel channel = source.channel();
             return String.format("""
@@ -320,18 +320,17 @@ public class ConfigCommand {
             
             Each group has the following subcommands:
             - %4$s: Returns the values of all options. For each option, the explicitly applied value is returned, falling back to the effective value if no explicit value exists.
-            - %5$s: Returns the effective value of the specified option. Has the following required option:
-              - %10$s: The option.
-            - %6$s: Sets the value of the specified option to the specified value. Has the following required options:
-              - %10$s: The option.
+            - %5$s: Returns the effective value of the specified option.
+            - %6$s: Sets the value of the specified option to the specified value. Has the following required option:
               - %11$s: The value to set the option to.
             - %7$s: Removes the explicitly applied values of all options.
-            - %8$s: Returns the explicitly applied value of the specified option. Fails if this option has not been given an explicit value for this scope. Has the following required option:
-              - %10$s: The option.
-            - %9$s: Removes the explicitly applied value of the specified option. Fails if this option has not been given an explicit value for this scope. Has the following required option:
+            - %8$s: Returns the explicitly applied value of the specified option. Fails if this option has not been given an explicit value for this scope.
+            - %9$s: Removes the explicitly applied value of the specified option. Fails if this option has not been given an explicit value for this scope.
+            
+            %5$s, %6$s, %8$s, and %9$s also have the following required option:
               - %10$s: The option.
             
-            Use %12$s or click the button below to see all available options.""",
+            Use %12$s to see all available options.""",
             monospace("/" + baseLiteral + " " + server),
             monospace("/" + baseLiteral + " " + channelLiteral),
             monospace(channelOption),
