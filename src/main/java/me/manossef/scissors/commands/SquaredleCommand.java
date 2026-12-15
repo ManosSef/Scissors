@@ -41,7 +41,7 @@ public class SquaredleCommand {
         ));
         Commands.registerSlashCommand(baseLiteral + " " + daily, source -> sendDailySquaredle(source, false));
         Commands.registerSlashCommand(baseLiteral + " " + xp, source -> sendDailySquaredle(source, true));
-        HelpCommand.addLine(baseLiteral, s -> description);
+        HelpCommand.addLine(baseLiteral, description);
         HelpCommand.addLiteral(baseLiteral, source -> {
             Channel channel = source.channel();
             return String.format("""

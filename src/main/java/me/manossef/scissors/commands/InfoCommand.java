@@ -60,7 +60,7 @@ public class InfoCommand {
         Commands.registerSlashCommand(baseLiteral + " " + github, InfoCommand::sendGithub);
         Commands.registerSlashCommand(baseLiteral + " " + options, InfoCommand::sendOptions);
         Commands.registerSlashCommand(baseLiteral + " " + servercount, InfoCommand::sendGuildCount);
-        HelpCommand.addLine(baseLiteral, s -> description);
+        HelpCommand.addLine(baseLiteral, description);
         HelpCommand.addLiteral(baseLiteral, source -> {
             Channel channel = source.channel();
             return String.format("""

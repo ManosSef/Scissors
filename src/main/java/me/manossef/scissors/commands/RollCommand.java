@@ -111,7 +111,7 @@ public class RollCommand {
             if(min == null) roll(source, max);
             else roll(source, min, max);
         });
-        HelpCommand.addLine(baseLiteral, s -> description);
+        HelpCommand.addLine(baseLiteral, description);
         HelpCommand.addLiteral(baseLiteral, source -> {
             Channel channel = source.channel();
             return String.format("""

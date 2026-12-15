@@ -47,7 +47,7 @@ public class TicTacToeCommand {
             ));
         Commands.registerSlashCommand(baseLiteral + " " + bot, TicTacToeCommand::startBotTicTacToeGame);
         Commands.registerSlashCommand(baseLiteral + " " + user, source -> startTicTacToeGame(source, Objects.requireNonNull(source.event().getOption(opponent, OptionMapping::getAsUser))));
-        HelpCommand.addLine(baseLiteral, s -> description);
+        HelpCommand.addLine(baseLiteral, description);
         HelpCommand.addLiteral(baseLiteral, source -> {
             Channel channel = source.channel();
             return String.format("""

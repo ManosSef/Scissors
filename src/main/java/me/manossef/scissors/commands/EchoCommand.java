@@ -58,7 +58,7 @@ public class EchoCommand {
         String description = "Posts a message as the bot.";
         slashCommands.add(slash(baseLiteral, description).addOption(OptionType.STRING, text, "The message to post.", true));
         Commands.registerSlashCommand(baseLiteral, source -> echo(source, source.event().getOption(text, OptionMapping::getAsString)));
-        HelpCommand.addLine(baseLiteral, s -> description);
+        HelpCommand.addLine(baseLiteral, description);
         HelpCommand.addLiteral(baseLiteral, source -> String.format("""
             Deletes your command message and posts a new message with the provided text as the bot.
             

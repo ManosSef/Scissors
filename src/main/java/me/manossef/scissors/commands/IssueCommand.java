@@ -34,7 +34,7 @@ public class IssueCommand {
         String description = "Fetches a work item from the bot's internal Jira instance and shows information about it.";
         slashCommands.add(slash(baseLiteral, description).addOption(OptionType.INTEGER, number, "The issue number.", true));
         Commands.registerSlashCommand(baseLiteral, source -> getIssue(source, "SCIS-" + source.event().getOption(number, OptionMapping::getAsInt)));
-        HelpCommand.addLine(baseLiteral, s -> description);
+        HelpCommand.addLine(baseLiteral, description);
         HelpCommand.addLiteral(baseLiteral, source -> String.format("""
             Fetches a work item from the bot's internal Jira instance and displays information about it with an embed. The work item to be fetched has the key %s, where %s is the specified number.
             
