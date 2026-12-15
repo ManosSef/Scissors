@@ -32,6 +32,7 @@ public class RollCommand {
 
     public static void register(CommandDispatcher<CommandSource> dispatcher, List<SlashCommandData> slashCommands) {
         String baseLiteral = "roll";
+        String number = "number";
         String longLiteral = "long";
         String doubleLiteral = "double";
         String maxLiteral = "max";
@@ -51,6 +52,24 @@ public class RollCommand {
             .then(Commands.argument("minFloat", FloatArgumentType.floatArg())
                 .then(Commands.argument("maxFloat", FloatArgumentType.floatArg())
                     .executes(context -> roll(context.getSource(), context.getArgument("minFloat", Float.class), context.getArgument("maxFloat", Float.class)))
+                )
+            )
+            .then(Commands.literal(number)
+                .then(Commands.argument(maxLiteral, IntegerArgumentType.integer())
+                    .executes(context -> roll(context.getSource(), context.getArgument(maxLiteral, Integer.class)))
+                )
+                .then(Commands.argument(minLiteral, IntegerArgumentType.integer())
+                    .then(Commands.argument(maxLiteral, IntegerArgumentType.integer())
+                        .executes(context -> roll(context.getSource(), context.getArgument(minLiteral, Integer.class), context.getArgument(maxLiteral, Integer.class)))
+                    )
+                )
+                .then(Commands.argument("maxFloat", FloatArgumentType.floatArg())
+                    .executes(context -> roll(context.getSource(), context.getArgument("maxFloat", Float.class)))
+                )
+                .then(Commands.argument("minFloat", FloatArgumentType.floatArg())
+                    .then(Commands.argument("maxFloat", FloatArgumentType.floatArg())
+                        .executes(context -> roll(context.getSource(), context.getArgument("minFloat", Float.class), context.getArgument("maxFloat", Float.class)))
+                    )
                 )
             )
             .then(Commands.literal(longLiteral)
@@ -75,7 +94,6 @@ public class RollCommand {
             )
         );
         String description = "Rolls a random number from a range.";
-        String number = "number";
         slashCommands.add(slash(baseLiteral, description)
             .addSubcommands(
                 new SubcommandData(number, description)
@@ -126,8 +144,8 @@ public class RollCommand {
                 - %6$s: Rolls a decimal number from %1$s to %2$s with at most 17 decimal digits.""",
                 monospace("<min>"),
                 monospace("<max>"),
-                Commands.format(baseLiteral + " <max>", channel),
-                Commands.format(baseLiteral + " <min> <max>", channel),
+                Commands.format(baseLiteral + " <max>", channel) + " / " + Commands.format(baseLiteral + " " + number + " <max>", channel),
+                Commands.format(baseLiteral + " <min> <max>", channel) + " / " + Commands.format(baseLiteral + " " + number + " <min> <max>", channel),
                 Commands.format(baseLiteral + " double <max>", channel),
                 Commands.format(baseLiteral + " double <min> <max>", channel),
                 Commands.format(baseLiteral + " long <max>", channel),

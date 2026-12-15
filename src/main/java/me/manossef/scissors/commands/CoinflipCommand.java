@@ -49,7 +49,7 @@ public class CoinflipCommand {
                 bold("heads"),
                 bold("tails"),
                 Commands.format(baseLiteral, channel),
-                Commands.format(baseLiteral + " nofunnybusiness", channel));
+                Commands.format(baseLiteral + " " + nofunnybusiness, channel));
         });
         HelpCommand.addSlash(baseLiteral, source -> String.format("""
             Flips a coin and returns either %s or %s.

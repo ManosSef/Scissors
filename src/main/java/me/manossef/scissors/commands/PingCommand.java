@@ -26,11 +26,15 @@ public class PingCommand {
 
     public static void register(CommandDispatcher<CommandSource> dispatcher, List<SlashCommandData> slashCommands) {
         String baseLiteral = "ping";
+        String millis = "millis";
         String nanos = "nanos";
         String discord = "discord";
         String pong = "pong";
         dispatcher.register(Commands.literal(baseLiteral)
             .executes(context -> pingUser(context.getSource(), false))
+            .then(Commands.literal(millis)
+                .executes(context -> pingUser(context.getSource(), false))
+            )
             .then(Commands.literal(nanos)
                 .executes(context -> pingUser(context.getSource(), true))
             )
@@ -48,7 +52,6 @@ public class PingCommand {
             )
         );
         String description = "Pings Discord, measures the bot's reaction time, or replies with \"Pong!\"";
-        String millis = "millis";
         slashCommands.add(slash(baseLiteral, description).addSubcommands(
             new SubcommandData(millis, "Measures the bot's reaction time in milliseconds."),
             new SubcommandData(nanos, "Measures the bot's reaction time in nanoseconds."), new SubcommandData(discord, "Pings Discord's API."),
@@ -68,10 +71,10 @@ public class PingCommand {
                 - %s: Measures how long it takes for the bot to reply to this command in nanoseconds.
                 - %s: Pings Discord's API.
                 - %s: Replies with "Pong!\"""",
-                Commands.format(baseLiteral, channel),
-                Commands.format(baseLiteral + " nanos", channel),
-                Commands.format(baseLiteral + " discord", channel),
-                Commands.format(baseLiteral + " pong", channel));
+                Commands.format(baseLiteral, channel) + " / " + Commands.format(baseLiteral + " " + millis, channel),
+                Commands.format(baseLiteral + " " + nanos, channel),
+                Commands.format(baseLiteral + " " + discord, channel),
+                Commands.format(baseLiteral + " " + pong, channel));
         });
         HelpCommand.addSlash(baseLiteral, source -> String.format("""
             Checks if or how quickly the bot replies to requests.

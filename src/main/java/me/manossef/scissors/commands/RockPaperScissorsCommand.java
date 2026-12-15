@@ -34,6 +34,7 @@ public class RockPaperScissorsCommand {
         String paper = "paper";
         String rock = "rock";
         String scissors = "scissors";
+        String user = "user";
         String opponent = "opponent";
         LiteralCommandNode<CommandSource> node = dispatcher.register(Commands.literal(baseLiteral)
             .then(Commands.literal(paper)
@@ -45,6 +46,11 @@ public class RockPaperScissorsCommand {
             .then(Commands.literal(scissors)
                 .executes(context -> rockPaperScissors(context.getSource(), RockPaperScissors.Move.SCISSORS))
             )
+            .then(Commands.literal(user)
+                .then(Commands.argument(opponent, UserArgumentType.user())
+                    .executes(context -> startRockPaperScissorsGame(context.getSource(), context.getArgument(opponent, User.class)))
+                )
+            )
             .then(Commands.argument(opponent, UserArgumentType.user())
                 .executes(context -> startRockPaperScissorsGame(context.getSource(), context.getArgument(opponent, User.class)))
             )
@@ -52,7 +58,6 @@ public class RockPaperScissorsCommand {
         String alias = "rps";
         dispatcher.register(Commands.literal(alias).redirect(node));
         String description = "Plays rock paper scissors with the bot or starts a game of rock paper scissors with another user.";
-        String user = "user";
         slashCommands.add(slash(baseLiteral, description)
             .addSubcommands(
                 new SubcommandData(paper, "Plays paper against the bot."),
@@ -76,7 +81,7 @@ public class RockPaperScissorsCommand {
                 
                 For the %s argument, you can use a user ID or a mention (ping) of the user in question.""",
                 Commands.format(baseLiteral + " (rock|paper|scissors)", channel),
-                Commands.format(baseLiteral + " <opponent>", channel),
+                Commands.format(baseLiteral + " <opponent>", channel) + " / " + Commands.format(baseLiteral + " " + user + " <opponent>", channel),
                 monospace("<opponent>"));
         }, alias);
         HelpCommand.addSlash(baseLiteral, source -> String.format("""
