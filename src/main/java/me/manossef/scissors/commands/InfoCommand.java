@@ -32,12 +32,16 @@ public class InfoCommand {
 
     public static void register(CommandDispatcher<CommandSource> dispatcher, List<SlashCommandData> slashCommands) {
         String baseLiteral = "info";
+        String bot = "bot";
         String devserver = "devserver";
         String github = "github";
         String options = "options";
         String servercount = "servercount";
         dispatcher.register(Commands.literal(baseLiteral)
             .executes(context -> sendGenericInfo(context.getSource()))
+            .then(Commands.literal(bot)
+                .executes(context -> sendGenericInfo(context.getSource()))
+            )
             .then(Commands.literal(devserver)
                 .executes(context -> sendDevServer(context.getSource()))
             )
@@ -52,7 +56,6 @@ public class InfoCommand {
             )
         );
         String description = "Provides information about the bot.";
-        String bot = "bot";
         slashCommands.add(slash(baseLiteral, description).addSubcommands(new SubcommandData(bot, description), new SubcommandData(devserver, description), new SubcommandData(github, description),
             new SubcommandData(options, description), new SubcommandData(servercount, description)));
         Commands.registerSlashCommand(baseLiteral + " " + bot, InfoCommand::sendGenericInfo);
@@ -69,10 +72,14 @@ public class InfoCommand {
                 Here are the available syntaxes for this command:
                 - %s: Makes the bot introduce itself.
                 - %s: Posts the invite link to the bot's development server.
-                - %s: Posts the link to the bot's GitHub repository.""",
-                Commands.format(baseLiteral, channel),
-                Commands.format(baseLiteral + " devserver", channel),
-                Commands.format(baseLiteral + " github", channel));
+                - %s: Posts the link to the bot's GitHub repository.
+                - %s: Explains all of the bot's configuration options.
+                - %s: Returns the number of servers the bot is in.""",
+                Commands.format(baseLiteral, channel) + " / " + Commands.format(baseLiteral + " " + bot, channel),
+                Commands.format(baseLiteral + " " + devserver, channel),
+                Commands.format(baseLiteral + " " + github, channel),
+                Commands.format(baseLiteral + " " + options, channel),
+                Commands.format(baseLiteral + " " + servercount, channel));
         });
         HelpCommand.addSlash(baseLiteral, source -> String.format("""
             Provides information about the bot.
@@ -80,10 +87,14 @@ public class InfoCommand {
             The command has the following subcommands:
             - %s: Makes the bot introduce itself.
             - %s: Posts the invite link to the bot's development server.
-            - %s: Posts the link to the bot's GitHub repository.""",
+            - %s: Posts the link to the bot's GitHub repository.
+            - %s: Explains all of the bot's configuration options.
+            - %s: Returns the number of servers the bot is in.""",
             monospace("/" + baseLiteral + " " + bot),
             monospace("/" + baseLiteral + " " + devserver),
-            monospace("/" + baseLiteral + " " + github)));
+            monospace("/" + baseLiteral + " " + github),
+            monospace("/" + baseLiteral + " " + options),
+            monospace("/" + baseLiteral + " " + servercount)));
     }
 
     private static int sendGenericInfo(CommandSource source) {

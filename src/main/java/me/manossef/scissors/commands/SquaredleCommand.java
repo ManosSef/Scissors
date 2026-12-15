@@ -26,15 +26,18 @@ public class SquaredleCommand {
 
     public static void register(CommandDispatcher<CommandSource> dispatcher, List<SlashCommandData> slashCommands) {
         String baseLiteral = "squaredle";
+        String daily = "daily";
         String xp = "xp";
         dispatcher.register(Commands.literal(baseLiteral)
             .executes(context -> sendDailySquaredle(context.getSource(), false))
+            .then(Commands.literal(daily)
+                .executes(context -> sendDailySquaredle(context.getSource(), false))
+            )
             .then(Commands.literal(xp)
                 .executes(context -> sendDailySquaredle(context.getSource(), true))
             )
         );
         String description = "Displays information about today's Squaredle puzzle.";
-        String daily = "daily";
         slashCommands.add(slash(baseLiteral, description).addSubcommands(
             new SubcommandData(daily, "Displays information about today's Squaredle puzzle."),
             new SubcommandData(xp, "Displays information about today's Squaredle Express puzzle.")
@@ -51,8 +54,8 @@ public class SquaredleCommand {
                 Here are the available syntaxes for this command:
                 - %s: Provides information about today's Squaredle puzzle.
                 - %s: Provides information about today's Squaredle Express puzzle.""",
-                Commands.format(baseLiteral, channel),
-                Commands.format(baseLiteral + " xp", channel));
+                Commands.format(baseLiteral, channel) + " / " + Commands.format(baseLiteral + " " + daily, channel),
+                Commands.format(baseLiteral + " " + xp, channel));
         });
         HelpCommand.addSlash(baseLiteral, source -> String.format("""
             Provides information about today's Squaredle (https://squaredle.app/) puzzle. Displays the grid with emoji, and reports the word count (including the number of words of each length), the bonus word count, a hint for the \

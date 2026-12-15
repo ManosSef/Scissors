@@ -7,9 +7,11 @@ import me.manossef.scissors.commands.core.Commands;
 
 public class NineCommand {
     public static void register(CommandDispatcher<CommandSource> dispatcher) {
-        dispatcher.register(Commands.literal("9")
+        String baseLiteral = "9";
+        dispatcher.register(Commands.literal(baseLiteral)
             .executes(context -> compareNineToEight(context.getSource()))
         );
+        HelpCommand.addLiteral(baseLiteral, s -> "Tests your elementary math knowledge.");
     }
 
     private static int compareNineToEight(CommandSource source) {

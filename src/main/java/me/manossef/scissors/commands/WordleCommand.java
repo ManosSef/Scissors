@@ -23,9 +23,13 @@ public class WordleCommand {
 
     public static void register(CommandDispatcher<CommandSource> dispatcher, List<SlashCommandData> slashCommands) {
         String baseLiteral = "wordle";
+        String normal = "normal";
         String hard = "hard";
         dispatcher.register(Commands.literal(baseLiteral)
             .executes(context -> startWordle(context.getSource(), false))
+            .then(Commands.literal(normal)
+                .executes(context -> startWordle(context.getSource(), false))
+            )
             .then(Commands.literal(hard)
                 .executes(context -> startWordle(context.getSource(), true))
             )
@@ -38,7 +42,6 @@ public class WordleCommand {
             )
         );
         String description = "Starts a game of Wordle.";
-        String normal = "normal";
         slashCommands.add(slash(baseLiteral, description).addSubcommands(new SubcommandData(normal, description), new SubcommandData(hard, description)));
         Commands.registerSlashCommand(baseLiteral + " " + normal, source -> startWordle(source, false));
         Commands.registerSlashCommand(baseLiteral + " " + hard, source -> startWordle(source, true));
@@ -52,8 +55,8 @@ public class WordleCommand {
                 Here are all available syntaxes for this command:
                 - %s: Starts a normal game of Wordle.
                 - %s: Starts a game of Wordle in hard mode, which works like the hard mode in the New York Times' Wordle.""",
-                Commands.format(baseLiteral, channel),
-                Commands.format(baseLiteral + " hard", channel)
+                Commands.format(baseLiteral, channel) + " / " + Commands.format(baseLiteral + " " + normal, channel),
+                Commands.format(baseLiteral + " " + hard, channel)
             );
         });
         HelpCommand.addSlash(baseLiteral, source -> String.format("""

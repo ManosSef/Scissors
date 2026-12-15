@@ -22,10 +22,14 @@ public class HangmanCommand {
 
     public static void register(CommandDispatcher<CommandSource> dispatcher, List<SlashCommandData> slashCommands) {
         String baseLiteral = "hangman";
+        String normal = "normal";
         String hard = "hard";
         String impossible = "impossible";
         dispatcher.register(Commands.literal(baseLiteral)
             .executes(context -> startHangman(context.getSource(), Hangman.Difficulty.NORMAL))
+            .then(Commands.literal(normal)
+                .executes(context -> startHangman(context.getSource(), Hangman.Difficulty.NORMAL))
+            )
             .then(Commands.literal(hard)
                 .executes(context -> startHangman(context.getSource(), Hangman.Difficulty.HARD))
             )
@@ -34,7 +38,6 @@ public class HangmanCommand {
             )
         );
         String description = "Starts a game of hangman.";
-        String normal = "normal";
         slashCommands.add(slash(baseLiteral, description).addSubcommands(new SubcommandData(normal, description), new SubcommandData(hard, description), new SubcommandData(impossible, description)));
         Commands.registerSlashCommand(baseLiteral + " " + normal, source -> startHangman(source, Hangman.Difficulty.NORMAL));
         Commands.registerSlashCommand(baseLiteral + " " + hard, source -> startHangman(source, Hangman.Difficulty.HARD));
@@ -50,9 +53,9 @@ public class HangmanCommand {
                 - %s: Starts a game of hangman where you lose if you make 6 mistakes.
                 - %s: Starts a game of hangman where you lose if you make 3 mistakes.
                 - %s: Starts a game of hangman where you lose if you make 1 mistake.""",
-                Commands.format(baseLiteral, channel),
-                Commands.format(baseLiteral + " hard", channel),
-                Commands.format(baseLiteral + " impossible", channel));
+                Commands.format(baseLiteral, channel) + " / " + Commands.format(baseLiteral + " " + normal, channel),
+                Commands.format(baseLiteral + " " + hard, channel),
+                Commands.format(baseLiteral + " " + impossible, channel));
         });
         HelpCommand.addSlash(baseLiteral, source -> String.format("""
             Starts a game of hangman. A message that will keep track of your progress is posted after this command is run. Replying to that message with a letter or a word will guess that letter or word, causing the bot to edit the message \

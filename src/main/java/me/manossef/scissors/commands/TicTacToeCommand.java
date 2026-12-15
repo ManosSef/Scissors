@@ -29,17 +29,22 @@ public class TicTacToeCommand {
     public static void register(CommandDispatcher<CommandSource> dispatcher, List<SlashCommandData> slashCommands) {
         String baseLiteral = "tictactoe";
         String bot = "bot";
+        String user = "user";
         String opponent = "opponent";
         dispatcher.register(Commands.literal(baseLiteral)
             .then(Commands.literal(bot)
                 .executes(context -> startBotTicTacToeGame(context.getSource()))
+            )
+            .then(Commands.literal(user)
+                .then(Commands.argument(opponent, UserArgumentType.user())
+                    .executes(context -> startTicTacToeGame(context.getSource(), context.getArgument(opponent, User.class)))
+                )
             )
             .then(Commands.argument(opponent, UserArgumentType.user())
                 .executes(context -> startTicTacToeGame(context.getSource(), context.getArgument(opponent, User.class)))
             )
         );
         String description = "Starts a tic-tac-toe game between you and the bot or another user.";
-        String user = "user";
         slashCommands.add(slash(baseLiteral, description)
             .addSubcommands(
                 new SubcommandData(bot, "Starts a tic-tac-toe game between you and the bot."),
@@ -58,8 +63,8 @@ public class TicTacToeCommand {
                 - %s: Starts a game of tic-tac-toe between you and the specified user. Fails if the specified user does not exist in the server, is the same as the user running the command, or is a bot other than Scissors.
                 
                 For the %s argument, you can use a user ID or a mention (ping) of the user in question.""",
-                Commands.format(baseLiteral + " bot", channel),
-                Commands.format(baseLiteral + " <opponent>", channel),
+                Commands.format(baseLiteral + " " + bot, channel),
+                Commands.format(baseLiteral + " <opponent>", channel) + " / " + Commands.format(baseLiteral + " " + user + " <opponent>", channel),
                 monospace("<opponent>"));
         });
         HelpCommand.addSlash(baseLiteral, source -> String.format("""
