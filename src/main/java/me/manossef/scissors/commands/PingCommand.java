@@ -11,6 +11,7 @@ import me.manossef.scissors.commands.core.CommandSource;
 import me.manossef.scissors.commands.core.Commands;
 import me.manossef.scissors.commands.core.SlashCommandSource;
 import net.dv8tion.jda.api.entities.channel.Channel;
+import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
 import net.dv8tion.jda.api.interactions.commands.build.SubcommandData;
 
@@ -93,7 +94,7 @@ public class PingCommand {
     private static int pingUser(CommandSource source, boolean nanos) throws CommandSyntaxException {
         OffsetDateTime messageTime;
         if(source instanceof ChatCommandSource pSource) messageTime = pSource.commandMessage().getTimeCreated();
-        else if(source instanceof SlashCommandSource sSource) messageTime = sSource.event().getTimeCreated();
+        else if(source instanceof SlashCommandSource(SlashCommandInteractionEvent event)) messageTime = event.getTimeCreated();
         else throw new IllegalStateException("Did someone add a third type of source?");
         OffsetDateTime now = OffsetDateTime.now();
         try {

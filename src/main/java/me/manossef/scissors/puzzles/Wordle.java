@@ -72,7 +72,7 @@ public class Wordle extends Puzzle {
         if(message.getAuthor().getIdLong() == Scissors.DISCORD_API.getSelfUser().getIdLong()) {
             if(this.message != null) return;
             if(message.getEmbeds().isEmpty()) return;
-            String title = message.getEmbeds().get(0).getTitle();
+            String title = message.getEmbeds().getFirst().getTitle();
             if(title == null) return;
             if(!title.contains("Wordle")) return;
             this.message = message;
@@ -141,7 +141,7 @@ public class Wordle extends Puzzle {
             for(String guess : this.guesses)
                 builder.append(this.formatGuess(guess)).append("\n");
         }
-        builder.append((Emojis.BLACK_LARGE_SQUARE.getFormatted().repeat(5) + "\n").repeat(MAX_GUESSES - this.guesses.size()));
+        builder.repeat(Emojis.BLACK_LARGE_SQUARE.getFormatted().repeat(5) + "\n", MAX_GUESSES - this.guesses.size());
         if(this.isSolved()) builder.append(bold(this.getFinalComment()));
         else if(this.isLost()) builder.append(bold("Failed! The answer was " + this.answer.toUpperCase()));
         else builder.append("Reply to this message with a 5-letter word to guess it!");
@@ -203,7 +203,7 @@ public class Wordle extends Puzzle {
 
     private boolean isSolved() {
         if(guesses.isEmpty()) return false;
-        return guesses.get(guesses.size() - 1).equals(answer);
+        return guesses.getLast().equals(answer);
     }
 
     private boolean isLost() {

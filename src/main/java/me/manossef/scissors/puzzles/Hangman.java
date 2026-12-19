@@ -64,7 +64,7 @@ public class Hangman extends Puzzle {
         if(message.getAuthor().getIdLong() == Scissors.DISCORD_API.getSelfUser().getIdLong()) {
             if(this.message != null) return;
             if(message.getEmbeds().isEmpty()) return;
-            String title = message.getEmbeds().get(0).getTitle();
+            String title = message.getEmbeds().getFirst().getTitle();
             if(title == null) return;
             if(!title.equals("Hangman")) return;
             this.message = message;

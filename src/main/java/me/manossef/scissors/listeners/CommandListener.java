@@ -13,6 +13,7 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.component.StringSelectInteractionEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
+import org.jetbrains.annotations.NotNull;
 
 public class CommandListener extends ListenerAdapter {
     @Override
@@ -27,7 +28,7 @@ public class CommandListener extends ListenerAdapter {
     }
 
     @Override
-    public void onSlashCommandInteraction(SlashCommandInteractionEvent event) {
+    public void onSlashCommandInteraction(@NotNull SlashCommandInteractionEvent event) {
         Commands.dispatchSlash(event);
     }
 
@@ -44,7 +45,7 @@ public class CommandListener extends ListenerAdapter {
         Message message = event.getMessage();
         if(!message.getAuthor().getId().equals(Scissors.DISCORD_API.getSelfUser().getId())) return;
         event.getInteraction().deferEdit().queue();
-        String baseLiteral = event.getValues().get(0);
+        String baseLiteral = event.getValues().getFirst();
         event.getInteraction().getHook().editOriginal(HelpCommand.editMessageForCommand(message, baseLiteral)).queue();
     }
 }
