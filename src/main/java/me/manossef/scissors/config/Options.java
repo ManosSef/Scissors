@@ -58,6 +58,11 @@ public class Options {
         "Whether Hangman and Wordle messages are sent anew after every guess, so that they're not lost if the chat is flooded with messages. The value is either %s or %s."
             .formatted(monospace("true"), monospace("false"))
     );
+    public static final Option<Boolean> REPLY_TO_FAILED_COMMANDS = register(
+        Option.bool("replyToFailedCommands", true),
+        "Whether the bot should reply to failing chat commands with the reason they failed. It is only recommended that you turn this off on channels where you know no confusing commands will be run. The value is either %s or %s."
+            .formatted(monospace("true"), monospace("false"))
+    );
 
     private static final Map<String, Option<?>> LEGACY_OPTIONS = new HashMap<>();
     private static final Option<Boolean> GPPCT_ON_INTEGERS_ONLY = registerLegacy(Option.bool("gppctOnIntegersOnly", false));

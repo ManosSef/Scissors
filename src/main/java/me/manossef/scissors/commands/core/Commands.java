@@ -47,7 +47,7 @@ public class Commands {
             int result = DISPATCHER.execute(command, source);
             DevGuild.logCommand(shortenMiddle(username + " (" + user.getId() + ") executed command ", monospace(command), " in " + Messages.getLinkWithInfo(message) + " and succeeded with return value " + result));
         } catch(CommandSyntaxException e) {
-            source.sendFailure(e.getMessage());
+            if(Scissors.getConfiguration().getOptionForChannel(Options.REPLY_TO_FAILED_COMMANDS, source.channel())) source.sendFailure(e.getMessage());
             DevGuild.logCommand(shortenMiddle(username + " (" + user.getId() + ") executed command ", monospace(command), " in " + Messages.getLinkWithInfo(message) + " and failed"));
         } catch(RuntimeException e) {
             source.sendError(e.getMessage());
