@@ -35,6 +35,7 @@ import net.dv8tion.jda.api.interactions.commands.build.SubcommandData;
 import net.dv8tion.jda.api.interactions.commands.build.SubcommandGroupData;
 
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BiFunction;
@@ -189,7 +190,7 @@ public class ConfigCommand {
         String channelDescription = "The channel.";
         List<OptionData> optionOptionData = List.of(
             new OptionData(OptionType.STRING, optionOption, optionDescription, true)
-                .addChoices(Arrays.stream(Options.values()).map(Option::getName).map(o -> new Command.Choice(o, o)).toList())
+                .addChoices(Arrays.stream(Options.values()).map(Option::getName).sorted().map(o -> new Command.Choice(o, o)).toList())
         );
         slashCommands.add(slash(baseLiteral, description).addSubcommandGroups(
             new SubcommandGroupData(server, "Queries or edits the bot's settings for this server.").addSubcommands(
@@ -428,7 +429,7 @@ public class ConfigCommand {
         switch(optionContext.type()) {
             case GLOBAL -> {
                 StringBuilder builder = new StringBuilder("Here are the global values of all options:");
-                for(Option<?> option : Options.values())
+                for(Option<?> option : Arrays.stream(Options.values()).sorted(Comparator.comparing(Option::getName)).toList())
                     builder.append("\n- ").append(monospace(option.getName())).append(": ")
                         .append(monospace(Scissors.getConfiguration().getGlobalOption(option).toString()));
                 source.sendSuccess(builder.toString(), false);
@@ -437,7 +438,7 @@ public class ConfigCommand {
                 if(!(source.channel() instanceof GuildChannel guildChannel))
                     throw NOT_IN_GUILD.create();
                 StringBuilder builder = new StringBuilder("Here are the values of all options for this server:");
-                for(Option<?> option : Options.values()) {
+                for(Option<?> option : Arrays.stream(Options.values()).sorted(Comparator.comparing(Option::getName)).toList()) {
                     builder.append("\n- ").append(monospace(option.getName())).append(": ");
                     Optional<?> value = Scissors.getConfiguration().getOptionForGuildOnly(option, guildChannel.getGuild());
                     if(value.isEmpty()) builder.append("no explicit value; effective value: ")
@@ -448,7 +449,7 @@ public class ConfigCommand {
             }
             case SOURCE_CHANNEL -> {
                 StringBuilder builder = new StringBuilder("Here are the values of all options for this channel:");
-                for(Option<?> option : Options.values()) {
+                for(Option<?> option : Arrays.stream(Options.values()).sorted(Comparator.comparing(Option::getName)).toList()) {
                     builder.append("\n- ").append(monospace(option.getName())).append(": ");
                     Optional<?> value = Scissors.getConfiguration().getOptionForChannelOnly(option, source.channel());
                     if(value.isEmpty()) builder.append("no explicit value; effective value: ")
@@ -460,7 +461,7 @@ public class ConfigCommand {
             case SPECIFIC_GUILD -> {
                 Guild guild = optionContext.target.right().orElseThrow().left().orElseThrow();
                 StringBuilder builder = new StringBuilder("Here are the values of all options for the server \"" + guild.getName() + "\":");
-                for(Option<?> option : Options.values()) {
+                for(Option<?> option : Arrays.stream(Options.values()).sorted(Comparator.comparing(Option::getName)).toList()) {
                     builder.append("\n- ").append(monospace(option.getName())).append(": ");
                     Optional<?> value = Scissors.getConfiguration().getOptionForGuildOnly(option, guild);
                     if(value.isEmpty()) builder.append("no explicit value; effective value: ")
@@ -473,7 +474,7 @@ public class ConfigCommand {
                 Channel channel = optionContext.target.right().orElseThrow().right().orElseThrow();
                 canSeeChannelFromOutside(source, channel);
                 StringBuilder builder = new StringBuilder("Here are the values of all options for " + channel.getAsMention() + ":");
-                for(Option<?> option : Options.values()) {
+                for(Option<?> option : Arrays.stream(Options.values()).sorted(Comparator.comparing(Option::getName)).toList()) {
                     builder.append("\n- ").append(monospace(option.getName())).append(": ");
                     Optional<?> value = Scissors.getConfiguration().getOptionForChannelOnly(option, channel);
                     if(value.isEmpty()) builder.append("no explicit value; effective value: ")
