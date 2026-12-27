@@ -21,7 +21,7 @@ public class Emojis {
     public static final Emoji CROSS_MARK = Emoji.fromUnicode("U+274C");
     public static final Emoji LADY_BEETLE = Emoji.fromUnicode("U+1F41E");
     public static final Emoji BEETLE = Emoji.fromUnicode("U+1FAB2");
-    public static final Emoji SPIDER = Emoji.fromUnicode("U+1F577");
+    public static final Emoji SPIDER = Emoji.fromUnicode("U+1F577 U+FE0F");
     public static final Emoji COIN = Emoji.fromUnicode("U+1FA99");
     public static final Emoji FOUR_LEAF_CLOVER = Emoji.fromUnicode("U+1F340");
     public static final Emoji WHITE_MEDIUM_STAR = Emoji.fromUnicode("U+2B50");
