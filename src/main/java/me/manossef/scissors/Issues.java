@@ -17,7 +17,7 @@ public class Issues {
             return;
         }
         String stackTrace = "{noformat}" + getStackTrace(exception) + "{noformat}";
-        SearchResults searchResults = Scissors.JIRA_API.searchIssues("project = SCIS AND (resolution = Unresolved OR cf[10420] IS NOT EMPTY) AND summary ~ \"\\\"" + summary + "\\\"\" ORDER BY created ASC", "id,key,customfield_10419");
+        SearchResults searchResults = Scissors.JIRA_API.searchIssues("project = SCIS AND (resolution = Unresolved OR cf[10420] IS NOT EMPTY) AND summary ~ \"\\\"" + summary.replace("\"", "\\\"") + "\\\"\" ORDER BY created ASC", "id,key,customfield_10419");
         if(searchResults == null) LOGGER.error("Failed to search issues; not logged in or Jira is down");
         else {
             Issue[] issues = searchResults.issues();
