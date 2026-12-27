@@ -10,6 +10,8 @@ import me.manossef.scissors.commands.core.CommandSource;
 import me.manossef.scissors.commands.core.Commands;
 import me.manossef.scissors.config.Option;
 import me.manossef.scissors.config.Options;
+import net.dv8tion.jda.api.components.container.Container;
+import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
 import net.dv8tion.jda.api.entities.channel.Channel;
 import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
 import net.dv8tion.jda.api.interactions.commands.build.SubcommandData;
@@ -130,7 +132,7 @@ public class InfoCommand {
     private static int sendOptions(CommandSource source) throws CommandSyntaxException {
         if(Options.values().length != OPTIONS.size()) throw IMPOSSIBLE_ERROR.create();
         String message = getAllOptions(source);
-        source.sendSuccess(message, false);
+        source.sendSuccessComponentsV2(Container.of(TextDisplay.of(message)));
         return OPTIONS.size();
     }
 
