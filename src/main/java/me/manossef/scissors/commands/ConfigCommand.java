@@ -304,12 +304,12 @@ public class ConfigCommand {
                 - %6$s: Removes the explicitly applied value of the specified option. Fails if this option has not been given an explicit value for this scope.
                 
                 Use %11$s or click the button below to see all available options.""",
-                Commands.format(baseLiteral + " <scope>", channel),
-                Commands.format(baseLiteral + " <scope> <option>", channel),
-                Commands.format(baseLiteral + " <scope> <option> <value>", channel),
+                Commands.format(baseLiteral + " <scope>", channel) + " / " + Commands.format(baseLiteral + " <scope> dump", channel),
+                Commands.format(baseLiteral + " <scope> <option>", channel) + " / " + Commands.format(baseLiteral + " <scope> get <option>", channel),
+                Commands.format(baseLiteral + " <scope> <option> <value>", channel) + " / " + Commands.format(baseLiteral + " <scope> set <option> <value>", channel),
                 Commands.format(baseLiteral + " <scope> reset", channel),
                 Commands.format(baseLiteral + " <scope> explicit <option>", channel),
-                Commands.format(baseLiteral + " <scope> explicit remove <option>", channel),
+                Commands.format(baseLiteral + " <scope> remove <option>", channel) + " / " + Commands.format(baseLiteral + " <scope> explicit remove <option>", channel),
                 monospace("server"),
                 monospace("channel"),
                 monospace("<channel>") + " / " + monospace("channel <channel>"),
@@ -357,25 +357,41 @@ public class ConfigCommand {
 
     private static ArgumentBuilder<CommandSource, ?> optionsArguments(ArgumentBuilder<CommandSource, ?> argument, OptionContextFunction optionContext) {
         argument.executes(context -> getAllOptions(context.getSource(), optionContext.apply(context)))
+            .then(Commands.literal("dump")
+                .executes(context -> getAllOptions(context.getSource(), optionContext.apply(context)))
+            )
             .then(Commands.literal("reset")
                 .executes(context -> resetOptions(context.getSource(), optionContext.apply(context)))
             );
-        ArgumentBuilder<CommandSource, ?> onlyArgument = Commands.literal("explicit");
+        ArgumentBuilder<CommandSource, ?> getArgument = Commands.literal("get");
+        ArgumentBuilder<CommandSource, ?> setArgument = Commands.literal("set");
+        ArgumentBuilder<CommandSource, ?> explicitArgument = Commands.literal("explicit");
+        ArgumentBuilder<CommandSource, ?> removeArgument = Commands.literal("remove");
         for(Option<?> option : Options.values()) {
             ArgumentBuilder<CommandSource, ?> optionArgument = Commands.literal(option.getName())
-                .executes(context -> getOptionValue(context.getSource(), option, optionContext.apply(context), true));
-            optionArgument.then(Commands.argument("value", option.getArgumentType())
-                .executes(context -> setOptionValue(context.getSource(), option.castValue(context.getArgument("value", option.getType())), optionContext.apply(context)))
-            );
+                .executes(context -> getOptionValue(context.getSource(), option, optionContext.apply(context), true))
+                .then(Commands.argument("value", option.getArgumentType())
+                    .executes(context -> setOptionValue(context.getSource(), option.castValue(context.getArgument("value", option.getType())), optionContext.apply(context)))
+                );
             argument.then(optionArgument);
-            onlyArgument.then(Commands.literal(option.getName())
+            getArgument.then(Commands.literal(option.getName())
+                .executes(context -> getOptionValue(context.getSource(), option, optionContext.apply(context), true))
+            );
+            setArgument.then(Commands.literal(option.getName())
+                .then(Commands.argument("value", option.getArgumentType())
+                    .executes(context -> setOptionValue(context.getSource(), option.castValue(context.getArgument("value", option.getType())), optionContext.apply(context)))
+                )
+            );
+            explicitArgument.then(Commands.literal(option.getName())
                 .executes(context -> getOptionValue(context.getSource(), option, optionContext.apply(context), false))
             ).then(Commands.literal("remove").then(Commands.literal(option.getName())
                 .executes(context -> removeExplicitOptionValue(context.getSource(), option, optionContext.apply(context)))
             ));
+            removeArgument.then(Commands.literal(option.getName())
+                .executes(context -> removeExplicitOptionValue(context.getSource(), option, optionContext.apply(context)))
+            );
         }
-        argument.then(onlyArgument);
-        return argument;
+        return argument.then(getArgument).then(setArgument).then(explicitArgument).then(removeArgument);
     }
 
     private static int dumpConfig(CommandSource source) {
