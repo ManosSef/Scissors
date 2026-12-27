@@ -83,7 +83,14 @@ public class Wordle extends Puzzle {
         if(referencedMessage.getIdLong() != this.message.getIdLong()) return;
         if(message.getAuthor().isBot() || message.getAuthor().isSystem()) return;
         String content = message.getContentRaw();
-        if(!WORDS.contains(content.toLowerCase())) return;
+        if(content.length() != 5) {
+            message.reply("That word is not 5 letters long").queue();
+            return;
+        }
+        if(!WORDS.contains(content.toLowerCase())) {
+            message.reply("That word is not in the list").queue();
+            return;
+        }
         if(!checkHardMode(message)) return;
         if(message.getType().canDelete() && message.getChannel() instanceof GuildChannel) {
             try {
