@@ -158,6 +158,7 @@ public class ConfigCommand {
         String baseLiteral = "config";
         String server = "server";
         String channelLiteral = "channel";
+        String otherChannel = "otherChannel";
         dispatcher.register(Commands.literal(baseLiteral)
             .then(Commands.literal("dump")
                 .requires(Commands.devRestricted())
@@ -172,8 +173,9 @@ public class ConfigCommand {
                 }).requires(Commands.devRestricted()))
             )
             .then(optionsArguments(Commands.literal(channelLiteral), context -> new OptionContext(Either.ofLeft(OptionContext.Source.CHANNEL)))
-                .then(optionsArguments(Commands.argument("channel", ChannelArgumentType.channel()), context -> new OptionContext(Either.ofRight(Either.ofRight(context.getArgument("channel", Channel.class))))))
+                .then(optionsArguments(Commands.argument(otherChannel, ChannelArgumentType.channel()), context -> new OptionContext(Either.ofRight(Either.ofRight(context.getArgument(otherChannel, Channel.class))))))
             )
+            .then(optionsArguments(Commands.argument(otherChannel, ChannelArgumentType.channel()), context -> new OptionContext(Either.ofRight(Either.ofRight(context.getArgument(otherChannel, Channel.class))))))
         );
         String description = "Queries or edits the bot's settings.";
         String dump = "dump";
@@ -310,7 +312,7 @@ public class ConfigCommand {
                 Commands.format(baseLiteral + " <scope> explicit remove <option>", channel),
                 monospace("server"),
                 monospace("channel"),
-                monospace("channel <channel>"),
+                monospace("<channel>") + " / " + monospace("channel <channel>"),
                 monospace("<scope>"),
                 Commands.format("info options", channel),
                 monospace("<#ID>"));
