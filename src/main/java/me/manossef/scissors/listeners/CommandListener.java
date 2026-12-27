@@ -46,6 +46,6 @@ public class CommandListener extends ListenerAdapter {
         if(!message.getAuthor().getId().equals(Scissors.DISCORD_API.getSelfUser().getId())) return;
         event.getInteraction().deferEdit().queue();
         String baseLiteral = event.getValues().getFirst();
-        event.getInteraction().getHook().editOriginal(HelpCommand.editMessageForCommand(message, baseLiteral)).queue();
+        event.getInteraction().getHook().editOriginalComponents(HelpCommand.editMessageForCommand(message, baseLiteral)).useComponentsV2().queue();
     }
 }

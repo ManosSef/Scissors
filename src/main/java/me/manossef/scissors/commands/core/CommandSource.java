@@ -14,6 +14,8 @@ public interface CommandSource {
 
     void sendSuccess(MessageEmbed... embeds);
 
+    void sendSuccessComponentsV2(MessageTopLevelComponent... components);
+
     void sendSuccess(String message, boolean feedback, MessageEmbed... embeds);
 
     void sendSuccess(String message, boolean feedback, MessageTopLevelComponent... components);

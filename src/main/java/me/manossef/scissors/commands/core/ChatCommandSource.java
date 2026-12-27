@@ -37,6 +37,11 @@ public record ChatCommandSource(Message commandMessage, User user) implements Co
     }
 
     @Override
+    public void sendSuccessComponentsV2(MessageTopLevelComponent... components) {
+        this.commandMessage.reply(new MessageCreateBuilder().useComponentsV2().addComponents(components).build()).setAllowedMentions(Collections.emptyList()).useComponentsV2().queue();
+    }
+
+    @Override
     public void sendSuccess(String message, boolean feedback, MessageEmbed... embeds) {
         this.commandMessage.reply(new MessageCreateBuilder().setContent(Messages.truncateCommandResponse((feedback ? Emojis.WHITE_HEAVY_CHECK_MARK.getFormatted() + " " : "") + message, LOGGER))
             .setEmbeds(embeds).build()).setAllowedMentions(Collections.emptyList()).queue();

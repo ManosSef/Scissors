@@ -10,7 +10,9 @@ import me.manossef.scissors.commands.core.Commands;
 import me.manossef.scissors.commands.core.SlashCommandSource;
 import net.dv8tion.jda.api.components.MessageTopLevelComponent;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
+import net.dv8tion.jda.api.components.container.Container;
 import net.dv8tion.jda.api.components.selections.StringSelectMenu;
+import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.channel.Channel;
 import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
@@ -93,7 +95,7 @@ public class HelpCommand {
         builder.append(Commands.format("help <command>", source.channel())).append(".");
         for(String line : LINES.stream().map(l -> l.format(source)).sorted().toList())
             builder.append("\n- ").append(line);
-        source.sendSuccess(builder.toString(), false);
+        source.sendSuccessComponentsV2(Container.of(TextDisplay.of(builder.toString())));
         return LINES.size();
     }
 
@@ -101,25 +103,35 @@ public class HelpCommand {
         StringBuilder builder = new StringBuilder("All available commands are listed below. To learn more about a command, select it in the dropdown below.");
         for(String line : LINES.stream().map(l -> l.format(source)).sorted().toList())
             builder.append("\n- ").append(line);
+        source.sendEphemeralSuccessComponentsV2(Container.of(TextDisplay.of(builder.toString())), getDropdown());
+    }
+
+    public static MessageTopLevelComponent[] editMessageForCommand(Message message, String baseLiteral) {
+        return new MessageTopLevelComponent[] {
+            Container.of(TextDisplay.of("# " + monospace("/" + baseLiteral) + "\n\n" + SLASH_MESSAGES.get(baseLiteral).helpText.format(ChatCommandSource.of(message)))),
+            getDropdown()
+        };
+    }
+
+    private static ActionRow getDropdown() {
         StringSelectMenu.Builder selection = StringSelectMenu.create("help");
         for(Map.Entry<String, HelpMessage> entry : SLASH_MESSAGES.entrySet())
             selection.addOption("/" + entry.getKey(), entry.getKey());
-        source.sendEphemeralSuccess(builder.toString(), false, ActionRow.of(selection.build()));
-    }
-
-    public static String editMessageForCommand(Message message, String baseLiteral) {
-        return monospace("/" + baseLiteral) + "\n\n" + SLASH_MESSAGES.get(baseLiteral).helpText.format(ChatCommandSource.of(message));
+        return ActionRow.of(selection.build());
     }
 
     private static int showHelpForCommand(CommandSource source, String baseLiteral, LazilyFormattedText helpText, String[] aliases, MessageTopLevelComponent... components) {
         Channel channel = source.channel();
         StringBuilder builder = getHelpForCommand(source, baseLiteral, helpText, aliases, channel);
-        source.sendSuccess(builder.toString(), false, components);
+        List<MessageTopLevelComponent> result = new ArrayList<>();
+        result.add(Container.of(TextDisplay.of(builder.toString())));
+        result.addAll(List.of(components));
+        source.sendSuccessComponentsV2(result.toArray(new MessageTopLevelComponent[0]));
         return 1;
     }
 
     private static StringBuilder getHelpForCommand(CommandSource source, String baseLiteral, LazilyFormattedText helpText, String[] aliases, Channel channel) {
-        StringBuilder builder = new StringBuilder();
+        StringBuilder builder = new StringBuilder("# ");
         builder.append(Commands.format(baseLiteral, channel));
         if(aliases.length > 0) {
             builder.append("\n\nAliases: ");

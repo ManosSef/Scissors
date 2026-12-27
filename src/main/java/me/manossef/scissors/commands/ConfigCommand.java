@@ -335,7 +335,7 @@ public class ConfigCommand {
             - %9$s: Removes the explicitly applied value of the specified option. Fails if this option has not been given an explicit value for this scope.
             
             %5$s, %6$s, %8$s, and %9$s also have the following required option:
-              - %10$s: The option.
+            - %10$s: The option.
             
             Use %12$s to see all available options.""",
             monospace("/" + baseLiteral + " " + server),
