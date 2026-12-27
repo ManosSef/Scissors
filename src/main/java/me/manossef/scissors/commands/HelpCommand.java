@@ -107,10 +107,12 @@ public class HelpCommand {
     }
 
     public static MessageTopLevelComponent[] editMessageForCommand(Message message, String baseLiteral) {
-        return new MessageTopLevelComponent[] {
-            Container.of(TextDisplay.of("# " + monospace("/" + baseLiteral) + "\n\n" + SLASH_MESSAGES.get(baseLiteral).helpText.format(ChatCommandSource.of(message)))),
-            getDropdown()
-        };
+        HelpMessage helpMessage = SLASH_MESSAGES.get(baseLiteral);
+        List<MessageTopLevelComponent> components = new ArrayList<>();
+        components.add(Container.of(TextDisplay.of("# " + monospace("/" + baseLiteral) + "\n\n" + helpMessage.helpText.format(ChatCommandSource.of(message)))));
+        components.addAll(List.of(helpMessage.components));
+        components.add(getDropdown());
+        return components.toArray(new MessageTopLevelComponent[0]);
     }
 
     private static ActionRow getDropdown() {

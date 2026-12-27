@@ -337,7 +337,7 @@ public class ConfigCommand {
             %5$s, %6$s, %8$s, and %9$s also have the following required option:
             - %10$s: The option.
             
-            Use %12$s to see all available options.""",
+            Use %12$s or click the button below to see all available options.""",
             monospace("/" + baseLiteral + " " + server),
             monospace("/" + baseLiteral + " " + channelLiteral),
             monospace(channelOption),
@@ -349,7 +349,7 @@ public class ConfigCommand {
             monospace("<group> " + remove),
             monospace(optionOption),
             monospace(valueOption),
-            monospace("/info options")), new String[0], ActionRow.of(Button.primary("1", "All Options")));
+            monospace("/info options")), new String[0], ActionRow.of(Button.primary("4", "All Options")));
     }
 
     private static ArgumentBuilder<CommandSource, ?> optionsArguments(ArgumentBuilder<CommandSource, ?> argument, OptionContextFunction optionContext) {

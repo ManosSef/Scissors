@@ -40,9 +40,9 @@ public class InfoCommand {
         String options = "options";
         String servercount = "servercount";
         dispatcher.register(Commands.literal(baseLiteral)
-            .executes(context -> sendGenericInfo(context.getSource()))
+            .executes(context -> sendGenericInfo(context.getSource(), false))
             .then(Commands.literal(bot)
-                .executes(context -> sendGenericInfo(context.getSource()))
+                .executes(context -> sendGenericInfo(context.getSource(), false))
             )
             .then(Commands.literal(devserver)
                 .executes(context -> sendDevServer(context.getSource()))
@@ -51,7 +51,7 @@ public class InfoCommand {
                 .executes(context -> sendGithub(context.getSource()))
             )
             .then(Commands.literal(options)
-                .executes(context -> sendOptions(context.getSource()))
+                .executes(context -> sendOptions(context.getSource(), false))
             )
             .then(Commands.literal(servercount)
                 .executes(context -> sendGuildCount(context.getSource()))
@@ -60,10 +60,10 @@ public class InfoCommand {
         String description = "Provides information about the bot.";
         slashCommands.add(slash(baseLiteral, description).addSubcommands(new SubcommandData(bot, description), new SubcommandData(devserver, description), new SubcommandData(github, description),
             new SubcommandData(options, description), new SubcommandData(servercount, description)));
-        Commands.registerSlashCommand(baseLiteral + " " + bot, InfoCommand::sendGenericInfo);
+        Commands.registerSlashCommand(baseLiteral + " " + bot, source -> sendGenericInfo(source, true));
         Commands.registerSlashCommand(baseLiteral + " " + devserver, InfoCommand::sendDevServer);
         Commands.registerSlashCommand(baseLiteral + " " + github, InfoCommand::sendGithub);
-        Commands.registerSlashCommand(baseLiteral + " " + options, InfoCommand::sendOptions);
+        Commands.registerSlashCommand(baseLiteral + " " + options, source -> sendOptions(source, true));
         Commands.registerSlashCommand(baseLiteral + " " + servercount, InfoCommand::sendGuildCount);
         HelpCommand.addLine(baseLiteral, description);
         HelpCommand.addLiteral(baseLiteral, source -> {
@@ -99,7 +99,7 @@ public class InfoCommand {
             monospace("/" + baseLiteral + " " + servercount)));
     }
 
-    private static int sendGenericInfo(CommandSource source) {
+    private static int sendGenericInfo(CommandSource source, boolean slash) {
         Channel channel = source.channel();
         source.sendSuccess(String.format("""
             Hi! I'm a Discord bot that can do one or two things. Mostly cutting paper.
@@ -109,13 +109,14 @@ public class InfoCommand {
             
             I was created by %s. If this says "unknown user" for you, %s
             
-            If you'd like to know what I can do, type %s. You can also type %s if you find something wrong with me, %s if you'd like to suggest a new feature for me, or %s if you have an idea for improving me.""",
+            If you'd like to know what I can do, %s %s. You can also type %s if you find something wrong with me, %s if you'd like to suggest a new feature for me, or %s if you have an idea for improving me.""",
             Messages.MY_MENTION,
             italics("how did I get here?"),
-            Commands.format("help", channel),
-            Commands.format("suggest bug <summary>", channel),
-            Commands.format("suggest feature <summary>", channel),
-            Commands.format("suggest improvement <summary>", channel)), false);
+            slash ? "use" : "type",
+            slash ? monospace("/help") : Commands.format("help", channel),
+            slash ? monospace("/suggest bug") : Commands.format("suggest bug <summary>", channel),
+            slash ? monospace("/suggest feature") : Commands.format("suggest feature <summary>", channel),
+            slash ? monospace("/suggest improvement") : Commands.format("suggest improvement <summary>", channel)), false);
         return 1;
     }
 
@@ -129,15 +130,14 @@ public class InfoCommand {
         return 1;
     }
 
-    private static int sendOptions(CommandSource source) throws CommandSyntaxException {
+    private static int sendOptions(CommandSource source, boolean slash) throws CommandSyntaxException {
         if(Options.values().length != OPTIONS.size()) throw IMPOSSIBLE_ERROR.create();
-        String message = getAllOptions(source);
-        source.sendSuccessComponentsV2(Container.of(TextDisplay.of(message)));
+        source.sendSuccessComponentsV2(Container.of(TextDisplay.of(getOptionsMessage(source, slash))));
         return OPTIONS.size();
     }
 
-    public static String getAllOptions(CommandSource source) {
-        StringBuilder builder = new StringBuilder("Here are all my configuration options, which can be queried or edited using " + Commands.format("config", source.channel()) + ":");
+    public static String getOptionsMessage(CommandSource source, boolean slash) {
+        StringBuilder builder = new StringBuilder("Here are all my configuration options, which can be queried or edited using " + (slash ? monospace("/config") : Commands.format("config", source.channel())) + ":");
         for(String line : OPTIONS)
             builder.append("\n- ").append(line);
         return builder.toString();

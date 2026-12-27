@@ -5,6 +5,8 @@ import me.manossef.scissors.commands.HelpCommand;
 import me.manossef.scissors.commands.InfoCommand;
 import me.manossef.scissors.commands.core.ChatCommandSource;
 import me.manossef.scissors.commands.core.Commands;
+import net.dv8tion.jda.api.components.container.Container;
+import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
@@ -34,10 +36,13 @@ public class CommandListener extends ListenerAdapter {
 
     @Override
     public void onButtonInteraction(ButtonInteractionEvent event) {
-        if(!event.getCustomId().equals("1")) return;
-        event.getInteraction().deferEdit().queue();
-        Message message = event.getMessage();
-        message.reply(InfoCommand.getAllOptions(ChatCommandSource.of(message))).mentionRepliedUser(false).queue();
+        if(event.getCustomId().equals("1")) {
+            event.replyComponents(Container.of(TextDisplay.of(InfoCommand.getOptionsMessage(ChatCommandSource.of(event.getMessage()), false))))
+                .useComponentsV2().mentionRepliedUser(false).queue();
+        } else if(event.getCustomId().equals("4")) {
+            event.replyComponents(Container.of(TextDisplay.of(InfoCommand.getOptionsMessage(ChatCommandSource.of(event.getMessage()), true))))
+                .useComponentsV2().setEphemeral(true).mentionRepliedUser(false).queue();
+        }
     }
 
     @Override
