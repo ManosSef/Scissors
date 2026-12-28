@@ -57,9 +57,9 @@ public class Wordle extends Puzzle {
             this.knownGreens = new boolean[5];
             this.knownYellows = new ArrayList<>();
         }
-        this.getChannel().sendMessage(MessageCreateData.fromEmbeds(new MessageEmbed(null, "Wordle" + (this.hardMode ? " (hard mode)" : ""),
+        this.message = this.getChannel().sendMessage(MessageCreateData.fromEmbeds(new MessageEmbed(null, "Wordle" + (this.hardMode ? " (hard mode)" : ""),
             (Emojis.BLACK_LARGE_SQUARE.getFormatted().repeat(5) + "\n").repeat(MAX_GUESSES) + "Reply to this message with a 5-letter word to guess it!", EmbedType.RICH,
-            null, 0x5865F2, null, null, null, null, null, null, null, 0))).queue();
+            null, 0x5865F2, null, null, null, null, null, null, null, 0))).complete();
     }
 
     public void end() {
@@ -69,15 +69,6 @@ public class Wordle extends Puzzle {
     @Override
     public void onMessageReceived(MessageReceivedEvent event) {
         Message message = event.getMessage();
-        if(message.getAuthor().getIdLong() == Scissors.botIdLong()) {
-            if(this.message != null) return;
-            if(message.getEmbeds().isEmpty()) return;
-            String title = message.getEmbeds().getFirst().getTitle();
-            if(title == null) return;
-            if(!title.contains("Wordle")) return;
-            this.message = message;
-            return;
-        }
         Message referencedMessage = message.getReferencedMessage();
         if(referencedMessage == null) return;
         if(referencedMessage.getIdLong() != this.message.getIdLong()) return;

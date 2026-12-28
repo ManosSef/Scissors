@@ -11,7 +11,6 @@ import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
-import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.utils.messages.MessageCreateData;
 import net.dv8tion.jda.api.utils.messages.MessageEditData;
 import org.jetbrains.annotations.NotNull;
@@ -33,30 +32,18 @@ public class TicTacToe extends Game {
 
     public void start() {
         this.grid = new char[][]{{' ', ' ', ' '}, {' ', ' ', ' '}, {' ', ' ', ' '}};
-        this.getChannel().sendMessage(MessageCreateData.fromEmbeds(
+        this.message = this.getChannel().sendMessage(MessageCreateData.fromEmbeds(
             new MessageEmbed(null, "Tic-tac-toe game between " + this.getPlayer1().getName() + " and " + this.getPlayer2().getName(), this.getGridFormat(), EmbedType.RICH, null, 0xDE6868,
                 null, null, null, null, null, null, null, 0)
         )).addComponents(
             ActionRow.of(Button.success(InteractionIds.TTT_0_0, Emojis.TICTACTOE), Button.success(InteractionIds.TTT_0_1, Emojis.TICTACTOE), Button.success(InteractionIds.TTT_0_2, Emojis.TICTACTOE)),
             ActionRow.of(Button.success(InteractionIds.TTT_1_0, Emojis.TICTACTOE), Button.success(InteractionIds.TTT_1_1, Emojis.TICTACTOE), Button.success(InteractionIds.TTT_1_2, Emojis.TICTACTOE)),
             ActionRow.of(Button.success(InteractionIds.TTT_2_0, Emojis.TICTACTOE), Button.success(InteractionIds.TTT_2_1, Emojis.TICTACTOE), Button.success(InteractionIds.TTT_2_2, Emojis.TICTACTOE))
-        ).queue();
+        ).complete();
     }
 
     public void end() {
         Scissors.DISCORD_API.removeEventListener(this);
-    }
-
-    @Override
-    public void onMessageReceived(@NotNull MessageReceivedEvent event) {
-        if(this.message != null) return;
-        Message message = event.getMessage();
-        if(message.getAuthor().getIdLong() != Scissors.botIdLong()) return;
-        if(message.getEmbeds().isEmpty()) return;
-        String title = message.getEmbeds().getFirst().getTitle();
-        if(title == null) return;
-        if(!title.contains("Tic-tac-toe")) return;
-        this.message = message;
     }
 
     @Override

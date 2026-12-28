@@ -9,7 +9,6 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.*;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
-import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.utils.messages.MessageCreateData;
 import net.dv8tion.jda.api.utils.messages.MessageEditData;
 import org.jetbrains.annotations.NotNull;
@@ -32,26 +31,14 @@ public class RockPaperScissors extends Game {
     }
 
     public void start() {
-        this.getChannel().sendMessage(MessageCreateData.fromEmbeds(
+        this.message = this.getChannel().sendMessage(MessageCreateData.fromEmbeds(
             new MessageEmbed(null, "Rock paper scissors game between " + this.getPlayer1().getName() + " and " + this.getPlayer2().getName(), "Choose your move:", EmbedType.RICH, null, 0xDE6868,
                 null, null, null, null, null, null, null, 0)
-        )).addComponents(BUTTONS).queue();
+        )).addComponents(BUTTONS).complete();
     }
 
     public void end() {
         Scissors.DISCORD_API.removeEventListener(this);
-    }
-
-    @Override
-    public void onMessageReceived(@NotNull MessageReceivedEvent event) {
-        if(this.message != null) return;
-        Message message = event.getMessage();
-        if(message.getAuthor().getIdLong() != Scissors.botIdLong()) return;
-        if(message.getEmbeds().isEmpty()) return;
-        String title = message.getEmbeds().getFirst().getTitle();
-        if(title == null) return;
-        if(!title.contains("Rock paper scissors")) return;
-        this.message = message;
     }
 
     @Override

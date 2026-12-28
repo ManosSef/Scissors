@@ -49,9 +49,9 @@ public class Hangman extends Puzzle {
         for(int i = 0; i < word.length(); i++) this.revealedLetters[i] = '_';
         this.mistakesLeft = this.difficulty.getMaxMistakes();
         this.guesses = new ArrayList<>();
-        this.getChannel().sendMessage(MessageCreateData.fromEmbeds(new MessageEmbed(null, "Hangman", "# " + new String(this.revealedLetters).toUpperCase().replace("_", "\\_") + "\n" + this.getHangmanDrawing()
+        this.message = this.getChannel().sendMessage(MessageCreateData.fromEmbeds(new MessageEmbed(null, "Hangman", "# " + new String(this.revealedLetters).toUpperCase().replace("_", "\\_") + "\n" + this.getHangmanDrawing()
             + "\n\nReply to this message with a letter or word to guess it!\n" + this.getMistakesSentence(), EmbedType.RICH, null, 0x5865F2, null,
-            null, null, null, null, null, null, 0))).queue();
+            null, null, null, null, null, null, 0))).complete();
     }
 
     public void end() {
@@ -61,15 +61,6 @@ public class Hangman extends Puzzle {
     @Override
     public void onMessageReceived(MessageReceivedEvent event) {
         Message message = event.getMessage();
-        if(message.getAuthor().getIdLong() == Scissors.botIdLong()) {
-            if(this.message != null) return;
-            if(message.getEmbeds().isEmpty()) return;
-            String title = message.getEmbeds().getFirst().getTitle();
-            if(title == null) return;
-            if(!title.equals("Hangman")) return;
-            this.message = message;
-            return;
-        }
         Message referencedMessage = message.getReferencedMessage();
         if(referencedMessage == null) return;
         if(referencedMessage.getIdLong() != this.message.getIdLong()) return;
