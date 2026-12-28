@@ -13,6 +13,8 @@ import me.manossef.scissors.commands.core.Commands;
 import me.manossef.scissors.games.RockPaperScissors;
 import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.entities.channel.Channel;
+import net.dv8tion.jda.api.entities.channel.concrete.PrivateChannel;
+import net.dv8tion.jda.api.entities.channel.middleman.GuildChannel;
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
@@ -25,9 +27,11 @@ import static net.dv8tion.jda.api.interactions.commands.build.Commands.slash;
 import static net.dv8tion.jda.api.utils.MarkdownUtil.*;
 
 public class RockPaperScissorsCommand {
+    private static final LazilyFormattedText.ExceptionType NO_SCISSORS = Commands.lazyExceptionWithCommand("Use %s to play with the bot!", "rockpaperscissors (rock|paper|scissors)");
     private static final SimpleCommandExceptionType SAME_USER = new SimpleCommandExceptionType(new LiteralMessage("You cannot play rock paper scissors with yourself"));
     private static final SimpleCommandExceptionType NO_BOTS = new SimpleCommandExceptionType(new LiteralMessage("You cannot play rock paper scissors with that bot"));
-    private static final LazilyFormattedText.ExceptionType NO_SCISSORS = Commands.lazyExceptionWithCommand("Use %s to play with the bot!", "rockpaperscissors (rock|paper|scissors)");
+    private static final SimpleCommandExceptionType NO_DMS = new SimpleCommandExceptionType(new LiteralMessage("You cannot play rock paper scissors with users outside the DM"));
+    private static final SimpleCommandExceptionType NO_OUTSIDE_USERS = new SimpleCommandExceptionType(new LiteralMessage("You cannot play rock paper scissors with users outside the server"));
 
     public static void register(CommandDispatcher<CommandSource> dispatcher, List<SlashCommandData> slashCommands) {
         String baseLiteral = "rockpaperscissors";
@@ -126,8 +130,10 @@ public class RockPaperScissorsCommand {
 
     private static int startRockPaperScissorsGame(CommandSource source, User user) throws CommandSyntaxException {
         if(user.getIdLong() == Scissors.botIdLong()) throw NO_SCISSORS.create(source);
+        if(source.channel() instanceof PrivateChannel) throw NO_DMS.create();
         if(user.isBot() || user.isSystem()) throw NO_BOTS.create();
         if(user.getIdLong() == source.user().getIdLong()) throw SAME_USER.create();
+        if(source.channel() instanceof GuildChannel guildChannel) if(!guildChannel.getGuild().isMember(user)) throw NO_OUTSIDE_USERS.create();
         source.sendSuccess("Starting a game of rock paper scissors with " + user.getAsMention(), true);
         new RockPaperScissors(source.user(), user, source.channel());
         return 1;

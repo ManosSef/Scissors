@@ -11,6 +11,8 @@ import me.manossef.scissors.commands.core.Commands;
 import me.manossef.scissors.games.TicTacToe;
 import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.entities.channel.Channel;
+import net.dv8tion.jda.api.entities.channel.concrete.PrivateChannel;
+import net.dv8tion.jda.api.entities.channel.middleman.GuildChannel;
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
@@ -25,6 +27,8 @@ import static net.dv8tion.jda.api.utils.MarkdownUtil.monospace;
 public class TicTacToeCommand {
     private static final SimpleCommandExceptionType SAME_USER = new SimpleCommandExceptionType(new LiteralMessage("You cannot play tic-tac-toe with yourself"));
     private static final SimpleCommandExceptionType NO_BOTS = new SimpleCommandExceptionType(new LiteralMessage("You cannot play tic-tac-toe with that bot"));
+    private static final SimpleCommandExceptionType NO_DMS = new SimpleCommandExceptionType(new LiteralMessage("You cannot play tic-tac-toe with users outside the DM"));
+    private static final SimpleCommandExceptionType NO_OUTSIDE_USERS = new SimpleCommandExceptionType(new LiteralMessage("You cannot play tic-tac-toe with users outside the server"));
 
     public static void register(CommandDispatcher<CommandSource> dispatcher, List<SlashCommandData> slashCommands) {
         String baseLiteral = "tictactoe";
@@ -88,8 +92,10 @@ public class TicTacToeCommand {
     private static int startTicTacToeGame(CommandSource source, User user) throws CommandSyntaxException {
         if(user.isBot() && user.getIdLong() == Scissors.botIdLong())
             return startBotTicTacToeGame(source);
+        if(source.channel() instanceof PrivateChannel) throw NO_DMS.create();
         if(user.isBot() || user.isSystem()) throw NO_BOTS.create();
         if(user.getIdLong() == source.user().getIdLong()) throw SAME_USER.create();
+        if(source.channel() instanceof GuildChannel guildChannel) if(!guildChannel.getGuild().isMember(user)) throw NO_OUTSIDE_USERS.create();
         source.sendSuccess("Starting a tic-tac-toe game with " + user.getAsMention(), true);
         new TicTacToe(source.user(), user, source.channel());
         return 1;
