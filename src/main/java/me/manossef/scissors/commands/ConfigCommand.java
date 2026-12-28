@@ -9,6 +9,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.*;
 import me.manossef.commoncode.function.TriFunction;
 import me.manossef.commoncode.objects.Either;
+import me.manossef.scissors.InteractionIds;
 import me.manossef.scissors.Messages;
 import me.manossef.scissors.Scissors;
 import me.manossef.scissors.arguments.ChannelArgumentType;
@@ -316,7 +317,7 @@ public class ConfigCommand {
                 monospace("<scope>"),
                 Commands.format("info options", channel),
                 monospace("<#ID>"));
-        }, new String[0], ActionRow.of(Button.primary("1", "All Options")));
+        }, new String[0], ActionRow.of(Button.primary(InteractionIds.HELP_CONFIG_CHAT, "All Options")));
         HelpCommand.addSlash(baseLiteral, source -> String.format("""
             Queries or edits the bot's configuration options.
             
@@ -352,7 +353,7 @@ public class ConfigCommand {
             monospace("<group> " + remove),
             monospace(optionOption),
             monospace(valueOption),
-            monospace("/info options")), new String[0], ActionRow.of(Button.primary("4", "All Options")));
+            monospace("/info options")), new String[0], ActionRow.of(Button.primary(InteractionIds.HELP_CONFIG_SLASH, "All Options")));
     }
 
     private static ArgumentBuilder<CommandSource, ?> optionsArguments(ArgumentBuilder<CommandSource, ?> argument, OptionContextFunction optionContext) {

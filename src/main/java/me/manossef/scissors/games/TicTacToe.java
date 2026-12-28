@@ -1,6 +1,7 @@
 package me.manossef.scissors.games;
 
 import me.manossef.scissors.Emojis;
+import me.manossef.scissors.InteractionIds;
 import me.manossef.scissors.Scissors;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import net.dv8tion.jda.api.components.buttons.Button;
@@ -36,9 +37,9 @@ public class TicTacToe extends Game {
             new MessageEmbed(null, "Tic-tac-toe game between " + this.getPlayer1().getName() + " and " + this.getPlayer2().getName(), this.getGridFormat(), EmbedType.RICH, null, 0xDE6868,
                 null, null, null, null, null, null, null, 0)
         )).addComponents(
-            ActionRow.of(Button.success("100", Emojis.TICTACTOE), Button.success("101", Emojis.TICTACTOE), Button.success("102", Emojis.TICTACTOE)),
-            ActionRow.of(Button.success("110", Emojis.TICTACTOE), Button.success("111", Emojis.TICTACTOE), Button.success("112", Emojis.TICTACTOE)),
-            ActionRow.of(Button.success("120", Emojis.TICTACTOE), Button.success("121", Emojis.TICTACTOE), Button.success("122", Emojis.TICTACTOE))
+            ActionRow.of(Button.success(InteractionIds.TTT_0_0, Emojis.TICTACTOE), Button.success(InteractionIds.TTT_0_1, Emojis.TICTACTOE), Button.success(InteractionIds.TTT_0_2, Emojis.TICTACTOE)),
+            ActionRow.of(Button.success(InteractionIds.TTT_1_0, Emojis.TICTACTOE), Button.success(InteractionIds.TTT_1_1, Emojis.TICTACTOE), Button.success(InteractionIds.TTT_1_2, Emojis.TICTACTOE)),
+            ActionRow.of(Button.success(InteractionIds.TTT_2_0, Emojis.TICTACTOE), Button.success(InteractionIds.TTT_2_1, Emojis.TICTACTOE), Button.success(InteractionIds.TTT_2_2, Emojis.TICTACTOE))
         ).queue();
     }
 
@@ -101,9 +102,9 @@ public class TicTacToe extends Game {
             new MessageEmbed(null, "Tic-tac-toe game between " + this.getPlayer1().getName() + " and " + this.getPlayer2().getName(), this.getGridFormat() + statusText, EmbedType.RICH, null, 0xDE6868,
                 null, null, null, null, null, null, null, 0)
         )).setComponents(
-            ActionRow.of(Button.success("100", Emojis.TICTACTOE).withDisabled(grid[0][0] != ' '), Button.success("101", Emojis.TICTACTOE).withDisabled(grid[0][1] != ' '), Button.success("102", Emojis.TICTACTOE).withDisabled(grid[0][2] != ' ')),
-            ActionRow.of(Button.success("110", Emojis.TICTACTOE).withDisabled(grid[1][0] != ' '), Button.success("111", Emojis.TICTACTOE).withDisabled(grid[1][1] != ' '), Button.success("112", Emojis.TICTACTOE).withDisabled(grid[1][2] != ' ')),
-            ActionRow.of(Button.success("120", Emojis.TICTACTOE).withDisabled(grid[2][0] != ' '), Button.success("121", Emojis.TICTACTOE).withDisabled(grid[2][1] != ' '), Button.success("122", Emojis.TICTACTOE).withDisabled(grid[2][2] != ' '))
+            ActionRow.of(Button.success(InteractionIds.TTT_0_0, Emojis.TICTACTOE).withDisabled(grid[0][0] != ' '), Button.success(InteractionIds.TTT_0_1, Emojis.TICTACTOE).withDisabled(grid[0][1] != ' '), Button.success(InteractionIds.TTT_0_2, Emojis.TICTACTOE).withDisabled(grid[0][2] != ' ')),
+            ActionRow.of(Button.success(InteractionIds.TTT_1_0, Emojis.TICTACTOE).withDisabled(grid[1][0] != ' '), Button.success(InteractionIds.TTT_1_1, Emojis.TICTACTOE).withDisabled(grid[1][1] != ' '), Button.success(InteractionIds.TTT_1_2, Emojis.TICTACTOE).withDisabled(grid[1][2] != ' ')),
+            ActionRow.of(Button.success(InteractionIds.TTT_2_0, Emojis.TICTACTOE).withDisabled(grid[2][0] != ' '), Button.success(InteractionIds.TTT_2_1, Emojis.TICTACTOE).withDisabled(grid[2][1] != ' '), Button.success(InteractionIds.TTT_2_2, Emojis.TICTACTOE).withDisabled(grid[2][2] != ' '))
         ).queue();
         if(status != Status.ONGOING) this.end();
     }

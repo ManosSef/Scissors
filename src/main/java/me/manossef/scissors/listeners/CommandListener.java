@@ -1,5 +1,6 @@
 package me.manossef.scissors.listeners;
 
+import me.manossef.scissors.InteractionIds;
 import me.manossef.scissors.Scissors;
 import me.manossef.scissors.commands.HelpCommand;
 import me.manossef.scissors.commands.InfoCommand;
@@ -36,10 +37,10 @@ public class CommandListener extends ListenerAdapter {
 
     @Override
     public void onButtonInteraction(ButtonInteractionEvent event) {
-        if(event.getCustomId().equals("1")) {
+        if(event.getCustomId().equals(InteractionIds.HELP_CONFIG_CHAT)) {
             event.replyComponents(Container.of(TextDisplay.of(InfoCommand.getOptionsMessage(ChatCommandSource.of(event.getMessage()), false))))
                 .useComponentsV2().mentionRepliedUser(false).queue();
-        } else if(event.getCustomId().equals("4")) {
+        } else if(event.getCustomId().equals(InteractionIds.HELP_CONFIG_SLASH)) {
             event.replyComponents(Container.of(TextDisplay.of(InfoCommand.getOptionsMessage(ChatCommandSource.of(event.getMessage()), true))))
                 .useComponentsV2().setEphemeral(true).mentionRepliedUser(false).queue();
         }

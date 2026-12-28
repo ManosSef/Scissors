@@ -1,6 +1,7 @@
 package me.manossef.scissors.games;
 
 import me.manossef.scissors.Emojis;
+import me.manossef.scissors.InteractionIds;
 import me.manossef.scissors.Scissors;
 import net.dv8tion.jda.api.components.MessageTopLevelComponent;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
@@ -17,7 +18,7 @@ import static net.dv8tion.jda.api.utils.MarkdownUtil.bold;
 
 public class RockPaperScissors extends Game {
     private static final MessageTopLevelComponent BUTTONS = ActionRow.of(
-        Button.success("20", Emojis.ROCK.getFormatted() + " Rock"), Button.success("21", Emojis.ROLL_OF_PAPER.getFormatted() + " Paper"), Button.success("22", Emojis.SCISSORS.getFormatted() + " Scissors")
+        Button.success(InteractionIds.RPS_ROCK, Emojis.ROCK.getFormatted() + " Rock"), Button.success(InteractionIds.RPS_PAPER, Emojis.ROLL_OF_PAPER.getFormatted() + " Paper"), Button.success(InteractionIds.RPS_SCISSORS, Emojis.SCISSORS.getFormatted() + " Scissors")
     );
 
     private Message message;
@@ -60,9 +61,9 @@ public class RockPaperScissors extends Game {
         if(this.message.getIdLong() != message.getIdLong()) return;
         event.getInteraction().deferEdit().queue();
         this.makeMove(event.getInteraction().getMember(), switch(event.getCustomId()) {
-            case "20" -> Move.ROCK;
-            case "21" -> Move.PAPER;
-            case "22" -> Move.SCISSORS;
+            case InteractionIds.RPS_ROCK -> Move.ROCK;
+            case InteractionIds.RPS_PAPER -> Move.PAPER;
+            case InteractionIds.RPS_SCISSORS -> Move.SCISSORS;
             default -> null;
         });
     }
