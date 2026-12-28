@@ -2,7 +2,6 @@ package me.manossef.scissors.squaredle;
 
 import me.manossef.commoncode.MyArrays;
 import me.manossef.scissors.Emojis;
-import net.dv8tion.jda.api.entities.emoji.Emoji;
 
 import java.util.Arrays;
 import java.util.Base64;
@@ -14,7 +13,7 @@ public class PuzzleUtil {
         StringBuilder builder = new StringBuilder();
         for(String row : puzzle.board()) {
             for(char letter : row.toCharArray())
-                builder.append(getEmojiForLetter(letter).getFormatted()).append(" ");
+                builder.append(Emojis.forSquaredleChar(letter).getFormatted()).append(" ");
             builder.append("\n");
         }
         builder.append("Word count: ").append(puzzle.words().length).append(" (");
@@ -48,41 +47,6 @@ public class PuzzleUtil {
         } else
             builder.delete(wordCount.length() - 2, wordCount.length());
         return builder.toString();
-    }
-
-    private static Emoji getEmojiForLetter(char letter) {
-        return switch(letter) {
-            case 'a', 'A' -> Emojis.SQUAREDLE_A;
-            case 'b', 'B' -> Emojis.SQUAREDLE_B;
-            case 'c', 'C' -> Emojis.SQUAREDLE_C;
-            case 'd', 'D' -> Emojis.SQUAREDLE_D;
-            case 'e', 'E' -> Emojis.SQUAREDLE_E;
-            case 'f', 'F' -> Emojis.SQUAREDLE_F;
-            case 'g', 'G' -> Emojis.SQUAREDLE_G;
-            case 'h', 'H' -> Emojis.SQUAREDLE_H;
-            case 'i', 'I' -> Emojis.SQUAREDLE_I;
-            case 'j', 'J' -> Emojis.SQUAREDLE_J;
-            case 'k', 'K' -> Emojis.SQUAREDLE_K;
-            case 'l', 'L' -> Emojis.SQUAREDLE_L;
-            case 'm', 'M' -> Emojis.SQUAREDLE_M;
-            case 'n', 'N' -> Emojis.SQUAREDLE_N;
-            case 'o', 'O' -> Emojis.SQUAREDLE_O;
-            case 'p', 'P' -> Emojis.SQUAREDLE_P;
-            case 'q', 'Q' -> Emojis.SQUAREDLE_Q;
-            case 'r', 'R' -> Emojis.SQUAREDLE_R;
-            case 's', 'S' -> Emojis.SQUAREDLE_S;
-            case 't', 'T' -> Emojis.SQUAREDLE_T;
-            case 'u', 'U' -> Emojis.SQUAREDLE_U;
-            case 'v', 'V' -> Emojis.SQUAREDLE_V;
-            case 'w', 'W' -> Emojis.SQUAREDLE_W;
-            case 'x', 'X' -> Emojis.SQUAREDLE_X;
-            case 'y', 'Y' -> Emojis.SQUAREDLE_Y;
-            case 'z', 'Z' -> Emojis.SQUAREDLE_Z;
-            case '!' -> Emojis.SQUAREDLE_BANG;
-            case '.' -> Emojis.SQUAREDLE_PERIOD;
-            case '↑' -> Emojis.SQUAREDLE_UP;
-            default -> Emojis.SQUAREDLE_BLANK;
-        };
     }
 
     private static Map<Integer, Integer> getLengthToCount(String[] words) {
