@@ -46,7 +46,7 @@ public class Issues {
             description,
             Issue.Fields.Issuetype.BUG,
             Issue.Fields.Project.SCIS,
-            Scissors.DISCORD_API.getSelfUser().getId(),
+            Scissors.botId(),
             null,
             null,
             stackTrace

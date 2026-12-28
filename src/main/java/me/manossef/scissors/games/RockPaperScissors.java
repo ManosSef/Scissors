@@ -46,7 +46,7 @@ public class RockPaperScissors extends Game {
     public void onMessageReceived(@NotNull MessageReceivedEvent event) {
         if(this.message != null) return;
         Message message = event.getMessage();
-        if(message.getAuthor().getIdLong() != Scissors.DISCORD_API.getSelfUser().getIdLong()) return;
+        if(message.getAuthor().getIdLong() != Scissors.botIdLong()) return;
         if(message.getEmbeds().isEmpty()) return;
         String title = message.getEmbeds().getFirst().getTitle();
         if(title == null) return;

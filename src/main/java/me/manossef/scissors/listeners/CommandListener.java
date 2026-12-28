@@ -49,7 +49,7 @@ public class CommandListener extends ListenerAdapter {
     @Override
     public void onStringSelectInteraction(StringSelectInteractionEvent event) {
         Message message = event.getMessage();
-        if(!message.getAuthor().getId().equals(Scissors.DISCORD_API.getSelfUser().getId())) return;
+        if(message.getAuthor().getIdLong() != Scissors.botIdLong()) return;
         event.getInteraction().deferEdit().queue();
         String baseLiteral = event.getValues().getFirst();
         event.getInteraction().getHook().editOriginalComponents(HelpCommand.editMessageForCommand(message, baseLiteral)).useComponentsV2().queue();

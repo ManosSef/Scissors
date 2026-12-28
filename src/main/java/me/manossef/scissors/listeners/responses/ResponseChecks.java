@@ -33,7 +33,7 @@ public class ResponseChecks {
     }
 
     static boolean promptsPing(Message message, Configuration ignored) {
-        return message.getContentRaw().contains(Scissors.DISCORD_API.getSelfUser().getAsMention());
+        return message.getContentRaw().contains(Scissors.botMention());
     }
 
     static boolean promptsScissors(Message message, Configuration ignored) {
@@ -43,7 +43,7 @@ public class ResponseChecks {
     static boolean promptsMeme(Message message, Configuration ignored) {
         Message referencedMessage = message.getReferencedMessage();
         if(referencedMessage == null) return false;
-        return referencedMessage.getAuthor().getIdLong() == Scissors.DISCORD_API.getSelfUser().getIdLong()
+        return referencedMessage.getAuthor().getIdLong() == Scissors.botIdLong()
             && referencedMessage.getContentRaw().equals("A number?! At this time of year? At this time of day? In this part of the country? " + strike("Localized entirely within your kitchen?!"))
             && referencedMessage.getMessageReference() != null
             && message.getContentRaw().toLowerCase().replaceAll("[^a-z]+", "").equals("yes");
@@ -53,7 +53,7 @@ public class ResponseChecks {
         String content;
         return isScissorsBirthday()
             && ((content = message.getContentRaw().toLowerCase()).contains("happy birthday scissors")
-                || content.contains("happy birthday " + Scissors.DISCORD_API.getSelfUser().getAsMention())
+                || content.contains("happy birthday " + Scissors.botMention())
                 || repliesWithWish(message));
     }
 
@@ -64,7 +64,7 @@ public class ResponseChecks {
     private static boolean repliesWithWish(Message message) {
         Message referencedMessage = message.getReferencedMessage();
         if(referencedMessage == null) return false;
-        return referencedMessage.getAuthor().getIdLong() == Scissors.DISCORD_API.getSelfUser().getIdLong()
+        return referencedMessage.getAuthor().getIdLong() == Scissors.botIdLong()
             && message.getContentRaw().toLowerCase().contains("happy birthday");
     }
 

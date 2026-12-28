@@ -37,7 +37,7 @@ public class MessageListeners extends ListenerAdapter {
 
     @Override
     public void onMessageReactionAdd(MessageReactionAddEvent event) {
-        if(event.getMessageAuthorIdLong() != Scissors.DISCORD_API.getSelfUser().getIdLong()) return;
+        if(event.getMessageAuthorIdLong() != Scissors.botIdLong()) return;
         if(!event.getEmoji().equals(Emojis.WASTEBASKET)) return;
         if(event.getUserIdLong() != Messages.MY_USER_ID) return;
         event.retrieveMessage().onSuccess(message -> message.delete().queue()).queue();

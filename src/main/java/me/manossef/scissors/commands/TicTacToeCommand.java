@@ -81,12 +81,12 @@ public class TicTacToeCommand {
 
     private static int startBotTicTacToeGame(CommandSource source) {
         source.sendSuccess("Starting a tic-tac-toe game with the bot", true);
-        new TicTacToe(source.user(), Scissors.DISCORD_API.getSelfUser(), source.channel());
+        new TicTacToe(source.user(), Scissors.bot(), source.channel());
         return 1;
     }
 
     private static int startTicTacToeGame(CommandSource source, User user) throws CommandSyntaxException {
-        if(user.isBot() && user.getIdLong() == Scissors.DISCORD_API.getSelfUser().getIdLong())
+        if(user.isBot() && user.getIdLong() == Scissors.botIdLong())
             return startBotTicTacToeGame(source);
         if(user.isBot() || user.isSystem()) throw NO_BOTS.create();
         if(user.getIdLong() == source.user().getIdLong()) throw SAME_USER.create();

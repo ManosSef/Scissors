@@ -61,7 +61,7 @@ public class Hangman extends Puzzle {
     @Override
     public void onMessageReceived(MessageReceivedEvent event) {
         Message message = event.getMessage();
-        if(message.getAuthor().getIdLong() == Scissors.DISCORD_API.getSelfUser().getIdLong()) {
+        if(message.getAuthor().getIdLong() == Scissors.botIdLong()) {
             if(this.message != null) return;
             if(message.getEmbeds().isEmpty()) return;
             String title = message.getEmbeds().getFirst().getTitle();

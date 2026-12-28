@@ -125,7 +125,7 @@ public class RockPaperScissorsCommand {
     }
 
     private static int startRockPaperScissorsGame(CommandSource source, User user) throws CommandSyntaxException {
-        if(user.getIdLong() == Scissors.DISCORD_API.getSelfUser().getIdLong()) throw NO_SCISSORS.create(source);
+        if(user.getIdLong() == Scissors.botIdLong()) throw NO_SCISSORS.create(source);
         if(user.isBot() || user.isSystem()) throw NO_BOTS.create();
         if(user.getIdLong() == source.user().getIdLong()) throw SAME_USER.create();
         source.sendSuccess("Starting a game of rock paper scissors with " + user.getAsMention(), true);

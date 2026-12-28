@@ -51,7 +51,7 @@ public class TicTacToe extends Game {
     public void onMessageReceived(@NotNull MessageReceivedEvent event) {
         if(this.message != null) return;
         Message message = event.getMessage();
-        if(message.getAuthor().getIdLong() != Scissors.DISCORD_API.getSelfUser().getIdLong()) return;
+        if(message.getAuthor().getIdLong() != Scissors.botIdLong()) return;
         if(message.getEmbeds().isEmpty()) return;
         String title = message.getEmbeds().getFirst().getTitle();
         if(title == null) return;
@@ -87,7 +87,7 @@ public class TicTacToe extends Game {
 
     private void makeBotMove() {
         TicTacToeEngine.Slot move = TicTacToeEngine.getMove(this.grid);
-        this.makeMove(Scissors.DISCORD_API.getSelfUser(), move.row(), move.column());
+        this.makeMove(Scissors.bot(), move.row(), move.column());
     }
 
     private void update() {
@@ -129,6 +129,6 @@ public class TicTacToe extends Game {
     }
 
     private boolean isBotGame() {
-        return this.getPlayer2().getIdLong() == Scissors.DISCORD_API.getSelfUser().getIdLong();
+        return this.getPlayer2().getIdLong() == Scissors.botIdLong();
     }
 }

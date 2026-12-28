@@ -14,6 +14,7 @@ import me.manossef.scissors.listeners.SecretListener;
 import me.manossef.scissors.listeners.Startup;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDABuilder;
+import net.dv8tion.jda.api.entities.SelfUser;
 import net.dv8tion.jda.api.requests.GatewayIntent;
 import okhttp3.OkHttpClient;
 import org.slf4j.Logger;
@@ -69,20 +70,20 @@ public class Scissors {
         return Resources.getJsonFromFile(CONFIG_FILE_NAME, Configuration.class);
     }
 
-    private static JiraCheckLoop.CheckedIssues getCheckedIssues() {
-        return Resources.getJsonFromFile(CHECKED_ISSUES_FILE_NAME, JiraCheckLoop.CheckedIssues.class);
-    }
-
-    public static JiraCheckLoop getJiraCheckLoop() {
-        return jcl;
-    }
-
     public static void saveConfiguration() {
         Resources.saveJsonToFile(CONFIG_FILE_NAME, config);
     }
 
+    private static JiraCheckLoop.CheckedIssues getCheckedIssues() {
+        return Resources.getJsonFromFile(CHECKED_ISSUES_FILE_NAME, JiraCheckLoop.CheckedIssues.class);
+    }
+
     public static void saveCheckedIssues(JiraCheckLoop.CheckedIssues checkedIssues) {
         Resources.saveJsonToFile(CHECKED_ISSUES_FILE_NAME, checkedIssues);
+    }
+
+    public static JiraCheckLoop getJiraCheckLoop() {
+        return jcl;
     }
 
     public static void startJiraCheckLoop() {
@@ -93,5 +94,21 @@ public class Scissors {
     public static void startJiraCheckLoop(JiraCheckLoop.CheckedIssues checkedIssues) {
         jcl = new JiraCheckLoop(checkedIssues);
         jcl.start();
+    }
+
+    public static SelfUser bot() {
+        return DISCORD_API.getSelfUser();
+    }
+
+    public static String botId() {
+        return DISCORD_API.getSelfUser().getId();
+    }
+
+    public static long botIdLong() {
+        return DISCORD_API.getSelfUser().getIdLong();
+    }
+
+    public static String botMention() {
+        return DISCORD_API.getSelfUser().getAsMention();
     }
 }
