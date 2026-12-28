@@ -107,9 +107,9 @@ public class InfoCommand {
             I was created for a server called Chess Rock Community, a server full of amazing people my developer has interacted with for quite a long time and made a lot of inside jokes with. A few of them are integrated into me, \
             so if you don't get them you either haven't been keeping up or have no idea what I'm talking about.
             
-            I was created by %s. If this says "unknown user" for you, %s
+            I was created by %1$s. If this says "unknown user" for you, %2$s
             
-            If you'd like to know what I can do, %s %s. You can also type %s if you find something wrong with me, %s if you'd like to suggest a new feature for me, or %s if you have an idea for improving me.""",
+            If you'd like to know what I can do, %3$s %4$s. You can also %3$s %5$s if you find something wrong with me, %6$s if you'd like to suggest a new feature for me, or %7$s if you have an idea for improving me.""",
             Messages.MY_MENTION,
             italics("how did I get here?"),
             slash ? "use" : "type",
