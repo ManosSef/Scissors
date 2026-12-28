@@ -8,6 +8,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicNCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.mojang.brigadier.tree.LiteralCommandNode;
 import me.manossef.scissors.LazilyFormattedText;
 import me.manossef.scissors.Messages;
 import me.manossef.scissors.Scissors;
@@ -50,24 +51,45 @@ public class SuggestCommand {
         String feature = "feature";
         String improvement = "improvement";
         String task = "task";
+        String bugShort = "b";
+        String featureShort = "f";
+        String improvementShort = "i";
+        String taskShort = "t";
         String summary = "summary";
-        dispatcher.register(Commands.literal(baseLiteral)
+        ArgumentBuilder<CommandSource, ?> bugArgument = argumentsForIssueType(bug, Issue.Fields.Issuetype.BUG, false);
+        ArgumentBuilder<CommandSource, ?> featureArgument = argumentsForIssueType(feature, Issue.Fields.Issuetype.FEATURE, false);
+        ArgumentBuilder<CommandSource, ?> improvementArgument = argumentsForIssueType(improvement, Issue.Fields.Issuetype.IMPROVEMENT, false);
+        ArgumentBuilder<CommandSource, ?> taskArgument = argumentsForIssueType(task, Issue.Fields.Issuetype.TASK, false).requires(Commands.devRestricted());
+        ArgumentBuilder<CommandSource, ?> bugWithUser = argumentsForIssueType(bug, Issue.Fields.Issuetype.BUG, true);
+        ArgumentBuilder<CommandSource, ?> featureWithUser = argumentsForIssueType(feature, Issue.Fields.Issuetype.FEATURE, true);
+        ArgumentBuilder<CommandSource, ?> improvementWithUser = argumentsForIssueType(improvement, Issue.Fields.Issuetype.IMPROVEMENT, true);
+        ArgumentBuilder<CommandSource, ?> taskWithUser = argumentsForIssueType(task, Issue.Fields.Issuetype.TASK, true);
+        LiteralCommandNode<CommandSource> baseNode = dispatcher.register(Commands.literal(baseLiteral)
             .executes(context -> sendIssueTypeHint(context.getSource()))
-            .then(argumentsForIssueType(bug, Issue.Fields.Issuetype.BUG, false))
-            .then(argumentsForIssueType(feature, Issue.Fields.Issuetype.FEATURE, false))
-            .then(argumentsForIssueType(improvement, Issue.Fields.Issuetype.IMPROVEMENT, false))
-            .then(argumentsForIssueType(task, Issue.Fields.Issuetype.TASK, false).requires(Commands.devRestricted()))
+            .then(bugArgument)
+            .then(featureArgument)
+            .then(improvementArgument)
+            .then(taskArgument)
+            .then(Commands.literal(bugShort).redirect(bugArgument.build()))
+            .then(Commands.literal(featureShort).redirect(featureArgument.build()))
+            .then(Commands.literal(improvementShort).redirect(improvementArgument.build()))
+            .then(Commands.literal(taskShort).redirect(taskArgument.build()))
             .then(Commands.argument("reporter", UserArgumentType.user())
                 .requires(Commands.devRestricted())
-                .then(argumentsForIssueType(bug, Issue.Fields.Issuetype.BUG, true))
-                .then(argumentsForIssueType(feature, Issue.Fields.Issuetype.FEATURE, true))
-                .then(argumentsForIssueType(improvement, Issue.Fields.Issuetype.IMPROVEMENT, true))
-                .then(argumentsForIssueType(task, Issue.Fields.Issuetype.TASK, true))
+                .then(bugWithUser)
+                .then(featureWithUser)
+                .then(improvementWithUser)
+                .then(taskWithUser)
+                .then(Commands.literal(bugShort).redirect(bugWithUser.build()))
+                .then(Commands.literal(featureShort).redirect(featureWithUser.build()))
+                .then(Commands.literal(improvementShort).redirect(improvementWithUser.build()))
+                .then(Commands.literal(taskShort).redirect(taskWithUser.build()))
             )
             .then(Commands.argument(summary, StringArgumentType.greedyString())
                 .executes(context -> sendIssueTypeHint(context.getSource()))
             )
         );
+        dispatcher.register(Commands.literal("s").redirect(baseNode));
         String description = "Posts a suggestion for the bot.";
         slashCommands.add(slash(baseLiteral, description).addSubcommands(
             new SubcommandData(bug, description).addOption(OptionType.STRING, summary, "The suggestion.", true),
@@ -90,9 +112,9 @@ public class SuggestCommand {
                 
                 Fails if the provided summary is longer than 255 characters, or if anything else goes wrong while trying to submit the work item.""",
                 Messages.MY_MENTION,
-                Commands.format(baseLiteral + " bug <summary>", channel),
-                Commands.format(baseLiteral + " feature <summary>", channel),
-                Commands.format(baseLiteral + " improvement <summary>", channel));
+                Commands.format(baseLiteral + " " + bug + " <summary>", channel),
+                Commands.format(baseLiteral + " " + feature + " <summary>", channel),
+                Commands.format(baseLiteral + " " + improvement + " <summary>", channel));
         });
         HelpCommand.addSlash(baseLiteral, source -> String.format("""
             Posts a suggestion or bug report for the bot. A work item with the provided summary is created in the bot's internal Jira instance for %s to eventually take a look at.
