@@ -89,7 +89,8 @@ public class SuggestCommand {
                 .executes(context -> sendIssueTypeHint(context.getSource()))
             )
         );
-        dispatcher.register(Commands.literal("s").redirect(baseNode));
+        String alias = "s";
+        dispatcher.register(Commands.literal(alias).redirect(baseNode));
         String description = "Posts a suggestion for the bot.";
         slashCommands.add(slash(baseLiteral, description).addSubcommands(
             new SubcommandData(bug, description).addOption(OptionType.STRING, summary, "The suggestion.", true),
@@ -100,7 +101,7 @@ public class SuggestCommand {
         Commands.registerSlashCommand(baseLiteral + " " + feature, source -> createIssue(source, Issue.Fields.Issuetype.FEATURE, source.event().getOption(summary, OptionMapping::getAsString), source.user(), null));
         Commands.registerSlashCommand(baseLiteral + " " + improvement, source -> createIssue(source, Issue.Fields.Issuetype.IMPROVEMENT, source.event().getOption(summary, OptionMapping::getAsString), source.user(), null));
         HelpCommand.addLine(baseLiteral, description);
-        HelpCommand.addLiteral(baseLiteral, source -> {
+        LazilyFormattedText helpLiteral = source -> {
             Channel channel = source.channel();
             return String.format("""
                 Posts a suggestion or bug report for the bot. A work item with the provided summary is created in the bot's internal Jira instance for %s to eventually take a look at.
@@ -115,7 +116,9 @@ public class SuggestCommand {
                 Commands.format(baseLiteral + " " + bug + " <summary>", channel),
                 Commands.format(baseLiteral + " " + feature + " <summary>", channel),
                 Commands.format(baseLiteral + " " + improvement + " <summary>", channel));
-        });
+        };
+        HelpCommand.addLiteral(baseLiteral, helpLiteral);
+        HelpCommand.addLiteral(alias, helpLiteral);
         HelpCommand.addSlash(baseLiteral, source -> String.format("""
             Posts a suggestion or bug report for the bot. A work item with the provided summary is created in the bot's internal Jira instance for %s to eventually take a look at.
             
