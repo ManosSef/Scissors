@@ -25,7 +25,7 @@ import java.util.random.RandomGenerator;
 
 public class Scissors {
     public static final JDA DISCORD_API = JDABuilder.createDefault(System.getenv("SCISSORS_BOT_TOKEN"))
-        .enableIntents(GatewayIntent.GUILD_MEMBERS, GatewayIntent.GUILD_MESSAGES, GatewayIntent.MESSAGE_CONTENT, GatewayIntent.GUILD_PRESENCES)
+        .enableIntents(GatewayIntent.MESSAGE_CONTENT)
         .addEventListeners(new Startup(), new CommandListener(), new MessageListeners(), new SecretListener())
         .build();
     public static final JiraAPI JIRA_API = new JiraAPI("https://manossef.atlassian.net/rest/api/2/");
