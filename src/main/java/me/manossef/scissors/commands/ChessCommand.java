@@ -12,6 +12,7 @@ import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.entities.channel.Channel;
 import net.dv8tion.jda.api.entities.channel.concrete.PrivateChannel;
 import net.dv8tion.jda.api.entities.channel.middleman.GuildChannel;
+import net.dv8tion.jda.api.exceptions.ErrorResponseException;
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
@@ -67,7 +68,13 @@ public class ChessCommand {
         if(source.channel() instanceof PrivateChannel) throw NO_DMS.create();
         if(user.isBot() || user.isSystem()) throw NO_BOTS.create();
         if(user.getIdLong() == source.user().getIdLong()) throw SAME_USER.create();
-        if(source.channel() instanceof GuildChannel guildChannel) if(!guildChannel.getGuild().isMember(user)) throw NO_OUTSIDE_USERS.create();
+        if(source.channel() instanceof GuildChannel guildChannel) {
+            try {
+                guildChannel.getGuild().retrieveMember(user).complete();
+            } catch(ErrorResponseException e) {
+                throw NO_OUTSIDE_USERS.create();
+            }
+        }
         source.sendSuccess("Starting a chess game with " + user.getAsMention(), true);
         new Chess(source.user(), user, source.channel());
         return 1;
