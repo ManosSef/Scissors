@@ -52,6 +52,7 @@ public class Scissors {
                 checkedIssues = new JiraCheckLoop.CheckedIssues(new ArrayList<>(), new ArrayList<>());
             LOGGER.debug("Retrieved previous checked issues: {}", checkedIssues);
             startJiraCheckLoop(checkedIssues);
+            DevGuild.postFixedIssues();
         } catch(InterruptedException e) {
             LOGGER.warn("The thread was interrupted!");
         }
@@ -66,16 +67,8 @@ public class Scissors {
         return config;
     }
 
-    private static Configuration getConfigFromFile() {
-        return Resources.getJsonFromFile(CONFIG_FILE_NAME, Configuration.class);
-    }
-
     public static void saveConfiguration() {
         Resources.saveJsonToFile(CONFIG_FILE_NAME, config);
-    }
-
-    private static JiraCheckLoop.CheckedIssues getCheckedIssues() {
-        return Resources.getJsonFromFile(CHECKED_ISSUES_FILE_NAME, JiraCheckLoop.CheckedIssues.class);
     }
 
     public static void saveCheckedIssues(JiraCheckLoop.CheckedIssues checkedIssues) {
@@ -110,5 +103,13 @@ public class Scissors {
 
     public static String botMention() {
         return DISCORD_API.getSelfUser().getAsMention();
+    }
+
+    private static Configuration getConfigFromFile() {
+        return Resources.getJsonFromFile(CONFIG_FILE_NAME, Configuration.class);
+    }
+
+    private static JiraCheckLoop.CheckedIssues getCheckedIssues() {
+        return Resources.getJsonFromFile(CHECKED_ISSUES_FILE_NAME, JiraCheckLoop.CheckedIssues.class);
     }
 }

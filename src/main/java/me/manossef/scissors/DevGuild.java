@@ -1,5 +1,7 @@
 package me.manossef.scissors;
 
+import me.manossef.scissors.jira.objects.Issue;
+import me.manossef.scissors.jira.objects.SearchResults;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.WebhookClient;
@@ -9,8 +11,7 @@ import net.dv8tion.jda.api.utils.messages.MessageCreateData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import static net.dv8tion.jda.api.utils.MarkdownUtil.codeblock;
-import static net.dv8tion.jda.api.utils.MarkdownUtil.monospace;
+import static net.dv8tion.jda.api.utils.MarkdownUtil.*;
 
 public class DevGuild {
     private static final long DEV_GUILD_ID = Environment.IS_STAGING ? 1473455985690546227L : 1428446740855656542L;
@@ -117,6 +118,23 @@ public class DevGuild {
 
     public static MessageChannel getInvalidIssuesChannel() {
         return getChannel(INVALID_ISSUES_CHANNEL_ID, "invalid-issues");
+    }
+
+    static void postFixedIssues() {
+        if(!Environment.IS_STAGING) return;
+        SearchResults searchResults = Scissors.JIRA_API.searchIssues("project = SCIS AND cf[10420] IS NOT EMPTY ORDER BY key ASC", "id,key,summary");
+        if(searchResults == null) return;
+        Issue[] issues = searchResults.issues();
+        if(issues == null) return;
+        StringBuilder builder = new StringBuilder("## Done issues in <update>\n");
+        for(Issue issue : issues) {
+            String key = issue.key();
+            builder.append("- ")
+                .append(maskedLink(key, "https://manossef.atlassian.net/browse/" + key))
+                .append(" - ")
+                .append(issue.fields().summary());
+        }
+        logStatus(builder.toString());
     }
 
     private static MessageChannel getChannel(long id, String name) {
