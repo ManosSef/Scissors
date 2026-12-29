@@ -183,7 +183,18 @@ public class Chess extends Game {
         else if(this.drawnByAgreement()) builder.append(bold("Draw by agreement!"));
         else if(this.board.isRepetition() && this.claimed) builder.append(bold("Draw by threefold repetition!"));
         else if(this.board.getHalfMoveCounter() >= 100 && this.claimed) builder.append(bold("Draw by 50-move rule!"));
-        else builder.append(whiteToMove ? "White to move" : "Black to move").append("\n\nReply to this message with your move!");
+        else {
+            builder.append(whiteToMove ? "White to move" : "Black to move").append("\n\n");
+            if(player1OfferedDraw && !this.agreed) {
+                builder.append(bold(this.getPlayer1().getAsMention() + " is offering a draw!")).append("\n");
+                if(this.board.getSideToMove().equals(Side.WHITE)) builder.append("Reply to this message with your move!");
+                else builder.append("Click one of the buttons below or reply to this message with your move (this will decline the offer)!");
+            } else if(player2OfferedDraw && !this.agreed) {
+                builder.append(bold(this.getPlayer2().getAsMention() + " is offering a draw!")).append("\n");
+                if(this.board.getSideToMove().equals(Side.BLACK)) builder.append("Reply to this message with your move!");
+                else builder.append("Click one of the buttons below or reply to this message with your move (this will decline the offer)!");
+            } else builder.append("Reply to this message with your move!");
+        }
         return builder.toString();
     }
 
