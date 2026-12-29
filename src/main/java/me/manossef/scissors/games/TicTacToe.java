@@ -5,16 +5,15 @@ import me.manossef.scissors.InteractionIds;
 import me.manossef.scissors.Scissors;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import net.dv8tion.jda.api.components.buttons.Button;
-import net.dv8tion.jda.api.entities.EmbedType;
+import net.dv8tion.jda.api.components.container.Container;
+import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
 import net.dv8tion.jda.api.entities.Message;
-import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
-import net.dv8tion.jda.api.utils.messages.MessageCreateData;
-import net.dv8tion.jda.api.utils.messages.MessageEditData;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Collections;
 import java.util.Objects;
 
 import static net.dv8tion.jda.api.utils.MarkdownUtil.bold;
@@ -32,14 +31,14 @@ public class TicTacToe extends Game {
 
     public void start() {
         this.grid = new char[][]{{' ', ' ', ' '}, {' ', ' ', ' '}, {' ', ' ', ' '}};
-        this.message = this.getChannel().sendMessage(MessageCreateData.fromEmbeds(
-            new MessageEmbed(null, "Tic-tac-toe game between " + this.getPlayer1().getName() + " and " + this.getPlayer2().getName(), this.getGridFormat(), EmbedType.RICH, null, 0xDE6868,
-                null, null, null, null, null, null, null, 0)
-        )).addComponents(
+        this.message = this.getChannel().sendMessageComponents(
+            Container.of(TextDisplay.of(
+                "### Tic-tac-toe\n" + this.getPlayer1().getAsMention() + " vs. " + this.getPlayer2().getAsMention() + "\n" + this.getGridFormat()
+            )).withAccentColor(0xDE6868),
             ActionRow.of(Button.success(InteractionIds.TTT_0_0, Emojis.TICTACTOE), Button.success(InteractionIds.TTT_0_1, Emojis.TICTACTOE), Button.success(InteractionIds.TTT_0_2, Emojis.TICTACTOE)),
             ActionRow.of(Button.success(InteractionIds.TTT_1_0, Emojis.TICTACTOE), Button.success(InteractionIds.TTT_1_1, Emojis.TICTACTOE), Button.success(InteractionIds.TTT_1_2, Emojis.TICTACTOE)),
             ActionRow.of(Button.success(InteractionIds.TTT_2_0, Emojis.TICTACTOE), Button.success(InteractionIds.TTT_2_1, Emojis.TICTACTOE), Button.success(InteractionIds.TTT_2_2, Emojis.TICTACTOE))
-        ).complete();
+        ).useComponentsV2().setAllowedMentions(Collections.emptyList()).complete();
     }
 
     public void end() {
@@ -85,14 +84,14 @@ public class TicTacToe extends Game {
             case PLAYER_1_WON -> "\n" + bold(this.getPlayer1().getAsMention() + " won!");
             case PLAYER_2_WON -> "\n" + bold(this.getPlayer2().getAsMention() + " won!");
         };
-        this.message.editMessage(MessageEditData.fromEmbeds(
-            new MessageEmbed(null, "Tic-tac-toe game between " + this.getPlayer1().getName() + " and " + this.getPlayer2().getName(), this.getGridFormat() + statusText, EmbedType.RICH, null, 0xDE6868,
-                null, null, null, null, null, null, null, 0)
-        )).setComponents(
-            ActionRow.of(Button.success(InteractionIds.TTT_0_0, Emojis.TICTACTOE).withDisabled(grid[0][0] != ' '), Button.success(InteractionIds.TTT_0_1, Emojis.TICTACTOE).withDisabled(grid[0][1] != ' '), Button.success(InteractionIds.TTT_0_2, Emojis.TICTACTOE).withDisabled(grid[0][2] != ' ')),
-            ActionRow.of(Button.success(InteractionIds.TTT_1_0, Emojis.TICTACTOE).withDisabled(grid[1][0] != ' '), Button.success(InteractionIds.TTT_1_1, Emojis.TICTACTOE).withDisabled(grid[1][1] != ' '), Button.success(InteractionIds.TTT_1_2, Emojis.TICTACTOE).withDisabled(grid[1][2] != ' ')),
-            ActionRow.of(Button.success(InteractionIds.TTT_2_0, Emojis.TICTACTOE).withDisabled(grid[2][0] != ' '), Button.success(InteractionIds.TTT_2_1, Emojis.TICTACTOE).withDisabled(grid[2][1] != ' '), Button.success(InteractionIds.TTT_2_2, Emojis.TICTACTOE).withDisabled(grid[2][2] != ' '))
-        ).queue();
+        this.message.editMessageComponents(
+            Container.of(TextDisplay.of(
+                "### Tic-tac-toe\n" + this.getPlayer1().getAsMention() + " vs. " + this.getPlayer2().getAsMention() + "\n" + this.getGridFormat() + statusText
+            )).withAccentColor(0xDE6868),
+            ActionRow.of(Button.success(InteractionIds.TTT_0_0, Emojis.TICTACTOE), Button.success(InteractionIds.TTT_0_1, Emojis.TICTACTOE), Button.success(InteractionIds.TTT_0_2, Emojis.TICTACTOE)),
+            ActionRow.of(Button.success(InteractionIds.TTT_1_0, Emojis.TICTACTOE), Button.success(InteractionIds.TTT_1_1, Emojis.TICTACTOE), Button.success(InteractionIds.TTT_1_2, Emojis.TICTACTOE)),
+            ActionRow.of(Button.success(InteractionIds.TTT_2_0, Emojis.TICTACTOE), Button.success(InteractionIds.TTT_2_1, Emojis.TICTACTOE), Button.success(InteractionIds.TTT_2_2, Emojis.TICTACTOE))
+        ).useComponentsV2().setAllowedMentions(Collections.emptyList()).queue();
         if(status != Status.ONGOING) this.end();
     }
 

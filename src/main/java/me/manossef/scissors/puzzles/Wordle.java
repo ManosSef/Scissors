@@ -5,18 +5,18 @@ import me.manossef.scissors.Resources;
 import me.manossef.scissors.Scissors;
 import me.manossef.scissors.commands.core.Commands;
 import me.manossef.scissors.config.Options;
-import net.dv8tion.jda.api.entities.EmbedType;
+import net.dv8tion.jda.api.components.MessageTopLevelComponent;
+import net.dv8tion.jda.api.components.container.Container;
+import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
 import net.dv8tion.jda.api.entities.Message;
-import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.entities.channel.middleman.GuildChannel;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.entities.channel.unions.MessageChannelUnion;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.exceptions.InsufficientPermissionException;
-import net.dv8tion.jda.api.utils.messages.MessageCreateData;
-import net.dv8tion.jda.api.utils.messages.MessageEditData;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import static net.dv8tion.jda.api.utils.MarkdownUtil.bold;
@@ -57,9 +57,9 @@ public class Wordle extends Puzzle {
             this.knownGreens = new boolean[5];
             this.knownYellows = new ArrayList<>();
         }
-        this.message = this.getChannel().sendMessage(MessageCreateData.fromEmbeds(new MessageEmbed(null, "Wordle" + (this.hardMode ? " (hard mode)" : ""),
-            (Emojis.BLACK_LARGE_SQUARE.getFormatted().repeat(5) + "\n").repeat(MAX_GUESSES) + "Reply to this message with a 5-letter word to guess it!", EmbedType.RICH,
-            null, 0x5865F2, null, null, null, null, null, null, null, 0))).complete();
+        this.message = this.getChannel().sendMessageComponents(Container.of(TextDisplay.of(
+            "### Wordle" + (this.hardMode ? " (hard mode)\n" : "\n") + (Emojis.BLACK_LARGE_SQUARE.getFormatted().repeat(5) + "\n").repeat(MAX_GUESSES) + "Reply to this message with a 5-letter word to guess it!"
+        )).withAccentColor(0x5865F2)).useComponentsV2().setAllowedMentions(Collections.emptyList()).complete();
     }
 
     public void end() {
@@ -143,12 +143,13 @@ public class Wordle extends Puzzle {
         if(this.isSolved()) builder.append(bold(this.getFinalComment()));
         else if(this.isLost()) builder.append(bold("Failed! The answer was " + this.answer.toUpperCase()));
         else builder.append("Reply to this message with a 5-letter word to guess it!");
-        MessageEmbed embed = new MessageEmbed(null, "Wordle" + (this.hardMode ? " (hard mode)" : ""), builder.toString(), EmbedType.RICH, null, 0x5865F2, null, null,
-            null, null, null, null, null, 0);
+        MessageTopLevelComponent component = Container.of(TextDisplay.of(
+            "### Wordle" + (this.hardMode ? " (hard mode)\n" : "\n") + builder
+        )).withAccentColor(0x5865F2);
         MessageChannelUnion channel;
         if(Scissors.getConfiguration().getOptionForChannel(Options.RESEND_PUZZLE_MESSAGES, (channel = this.message.getChannel())))
-            this.message = channel.sendMessage(MessageCreateData.fromEmbeds(embed)).complete();
-        else this.message.editMessage(MessageEditData.fromEmbeds(embed)).queue();
+            this.message = channel.sendMessageComponents(component).useComponentsV2().setAllowedMentions(Collections.emptyList()).complete();
+        else this.message.editMessageComponents(component).useComponentsV2().setAllowedMentions(Collections.emptyList()).queue();
     }
 
     private String formatGuess(String guess) {

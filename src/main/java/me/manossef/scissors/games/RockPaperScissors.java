@@ -6,12 +6,16 @@ import me.manossef.scissors.Scissors;
 import net.dv8tion.jda.api.components.MessageTopLevelComponent;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import net.dv8tion.jda.api.components.buttons.Button;
-import net.dv8tion.jda.api.entities.*;
+import net.dv8tion.jda.api.components.container.Container;
+import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
+import net.dv8tion.jda.api.entities.Member;
+import net.dv8tion.jda.api.entities.Message;
+import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
-import net.dv8tion.jda.api.utils.messages.MessageCreateData;
-import net.dv8tion.jda.api.utils.messages.MessageEditData;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.Collections;
 
 import static net.dv8tion.jda.api.utils.MarkdownUtil.bold;
 
@@ -31,10 +35,12 @@ public class RockPaperScissors extends Game {
     }
 
     public void start() {
-        this.message = this.getChannel().sendMessage(MessageCreateData.fromEmbeds(
-            new MessageEmbed(null, "Rock paper scissors game between " + this.getPlayer1().getName() + " and " + this.getPlayer2().getName(), "Choose your move:", EmbedType.RICH, null, 0xDE6868,
-                null, null, null, null, null, null, null, 0)
-        )).addComponents(BUTTONS).complete();
+        this.message = this.getChannel().sendMessageComponents(
+            Container.of(TextDisplay.of(
+                "### Rock paper scissors\n" + this.getPlayer1().getAsMention() + " vs. " + this.getPlayer2().getAsMention() + "\nChoose your move:"
+            )).withAccentColor(0xDE6868),
+            BUTTONS
+        ).useComponentsV2().setAllowedMentions(Collections.emptyList()).complete();
     }
 
     public void end() {
@@ -87,10 +93,12 @@ public class RockPaperScissors extends Game {
             description.append(bold(result.toString()));
             this.end();
         }
-        this.message.editMessage(MessageEditData.fromEmbeds(
-            new MessageEmbed(null, "Rock paper scissors game between " + this.getPlayer1().getName() + " and " + this.getPlayer2().getName(), description.toString(), EmbedType.RICH, null, 0xDE6868,
-                null, null, null, null, null, null, null, 0)
-        )).setComponents(BUTTONS).queue();
+        this.message.editMessageComponents(
+            Container.of(TextDisplay.of(
+                "### Rock paper scissors\n" + this.getPlayer1().getAsMention() + " vs. " + this.getPlayer2().getAsMention() + "\n" + description
+            )).withAccentColor(0xDE6868),
+            BUTTONS
+        ).useComponentsV2().setAllowedMentions(Collections.emptyList()).queue();
     }
 
     private Status getStatus() {
