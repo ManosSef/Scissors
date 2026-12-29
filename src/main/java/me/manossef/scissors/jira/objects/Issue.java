@@ -78,7 +78,9 @@ public record Issue(String id, String key, Fields fields, String[] errorMessages
                     for(Fields.IssueLink link : this.fields.issuelinks)
                         if(link.type.name.equals("Duplicate") && link.outwardIssue != null)
                             parents.add(link.outwardIssue.key);
-                    name += " of " + bold(String.join(", ", parents));
+                    int dupedCount = parents.size();
+                    if(dupedCount > 10) name += " of " + dupedCount + " issues";
+                    else name += " of " + bold(String.join(", ", parents));
                 }
             embedFields.add(new MessageEmbed.Field("Resolution", "Resolved as " + name, true));
         }
@@ -87,8 +89,12 @@ public record Issue(String id, String key, Fields fields, String[] errorMessages
             for(Fields.IssueLink link : this.fields.issuelinks)
                 if(link.type.name.equals("Duplicate") && link.inwardIssue != null)
                     duplicates.add(link.inwardIssue.key);
-            if(!duplicates.isEmpty())
-                embedFields.add(new MessageEmbed.Field("Duplicates", String.join(", ", duplicates), true));
+            if(!duplicates.isEmpty()) {
+                int dupeCount = duplicates.size();
+                if(dupeCount > 10)
+                    embedFields.add(new MessageEmbed.Field("Duplicates", dupeCount + " duplicates", true));
+                else embedFields.add(new MessageEmbed.Field("Duplicates", String.join(", ", duplicates), true));
+            }
         }
         if(this.fields.doneInCommit() != null) embedFields.add(new MessageEmbed.Field("Done in Commit", this.fields.doneInCommit(), true));
         return new MessageEmbed(null, "[" + this.key + "] " + this.fields.summary, "Reported by <@" + this.fields.reporterUserID() + ">", EmbedType.RICH, null, color, null, null, null, null, null, null, embedFields, 0);
