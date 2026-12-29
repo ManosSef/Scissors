@@ -80,22 +80,25 @@ public class Chess extends Game {
         if(this.message.getIdLong() != message.getIdLong()) return;
         event.getInteraction().deferEdit().queue();
         User user = event.getUser();
+        long userId = user.getIdLong();
         switch(event.getCustomId()) {
             case InteractionIds.CHESS_RESIGN -> {
-                if(user.getIdLong() == this.getPlayer1().getIdLong()) this.player1Resigned = true;
-                else if(user.getIdLong() == this.getPlayer2().getIdLong()) this.player2Resigned = true;
+                if(userId == this.getPlayer1().getIdLong()) this.player1Resigned = true;
+                else if(userId == this.getPlayer2().getIdLong()) this.player2Resigned = true;
             }
             case InteractionIds.CHESS_DRAW_OFFER -> {
-                if(user.getIdLong() == this.getPlayer1().getIdLong()) this.player1OfferedDraw = true;
-                else if(user.getIdLong() == this.getPlayer2().getIdLong()) this.player2OfferedDraw = true;
+                if(userId == this.getPlayer1().getIdLong()) this.player1OfferedDraw = true;
+                else if(userId == this.getPlayer2().getIdLong()) this.player2OfferedDraw = true;
             }
             case InteractionIds.CHESS_DRAW_ACCEPT -> {
-                if(this.player1OfferedDraw && user.getIdLong() == this.getPlayer2().getIdLong()) this.agreed = true;
-                else if(this.player2OfferedDraw && user.getIdLong() == this.getPlayer1().getIdLong()) this.agreed = true;
+                if(this.player1OfferedDraw && userId == this.getPlayer2().getIdLong()) this.agreed = true;
+                else if(this.player2OfferedDraw && userId == this.getPlayer1().getIdLong()) this.agreed = true;
             }
             case InteractionIds.CHESS_DRAW_DECLINE -> this.declineDrawOffer(user);
             case InteractionIds.CHESS_DRAW_CLAIM -> {
-                if(this.canClaimDraw()) this.claimed = true;
+                if(this.canClaimDraw()
+                    && (userId == this.getPlayer1().getIdLong() || userId == this.getPlayer2().getIdLong()))
+                    this.claimed = true;
             }
         }
         this.updateMessage();
