@@ -55,12 +55,17 @@ public class Options {
     );
     public static final Option<Boolean> RESEND_PUZZLE_MESSAGES = register(
         Option.bool("resendPuzzleMessages", false),
-        "Whether Hangman and Wordle messages are sent anew after every guess, so that they're not lost if the chat is flooded with messages. The value is either %s or %s."
+        "Whether hangman and Wordle messages are sent anew after every guess, so that they're not lost if the chat is flooded with messages. The value is either %s or %s."
             .formatted(monospace("true"), monospace("false"))
     );
     public static final Option<Boolean> REPLY_TO_FAILED_COMMANDS = register(
         Option.bool("replyToFailedCommands", true),
         "Whether the bot should reply to failing chat commands with the reason they failed. It is only recommended that you turn this off on channels where you know no confusing commands will be run. The value is either %s or %s."
+            .formatted(monospace("true"), monospace("false"))
+    );
+    public static final Option<Boolean> RESEND_GAME_MESSAGES = register(
+        Option.bool("resendGameMessages", false),
+        "Whether chess messages are sent anew after every move and button interaction, so that they're not lost if the chat is flooded with messages. The value is either %s or %s."
             .formatted(monospace("true"), monospace("false"))
     );
 

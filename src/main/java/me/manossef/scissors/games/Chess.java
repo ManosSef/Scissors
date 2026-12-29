@@ -7,6 +7,7 @@ import me.manossef.commoncode.MyArrays;
 import me.manossef.scissors.Emojis;
 import me.manossef.scissors.InteractionIds;
 import me.manossef.scissors.Scissors;
+import me.manossef.scissors.config.Options;
 import net.dv8tion.jda.api.components.MessageTopLevelComponent;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import net.dv8tion.jda.api.components.buttons.Button;
@@ -16,6 +17,7 @@ import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.entities.channel.middleman.GuildChannel;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
+import net.dv8tion.jda.api.entities.channel.unions.MessageChannelUnion;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.exceptions.InsufficientPermissionException;
@@ -147,7 +149,10 @@ public class Chess extends Game {
             "### Chess\n" + bold("White: ") + this.getPlayer1().getAsMention() + "\n" + bold("Black: ") + this.getPlayer2().getAsMention() + "\n" + this.getBoardText()
         )).withAccentColor(0xB88762));
         components.addAll(List.of(this.getActionRow()));
-        this.message.editMessageComponents(components).useComponentsV2().setAllowedMentions(Collections.emptyList()).queue();
+        MessageChannelUnion channel;
+        if(Scissors.getConfiguration().getOptionForChannel(Options.RESEND_GAME_MESSAGES, (channel = this.message.getChannel())))
+            this.message = channel.sendMessageComponents(components).useComponentsV2().setAllowedMentions(Collections.emptyList()).complete();
+        else this.message.editMessageComponents(components).useComponentsV2().setAllowedMentions(Collections.emptyList()).queue();
     }
 
     private String getBoardText() {
