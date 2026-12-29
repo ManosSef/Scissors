@@ -15,8 +15,11 @@ import me.manossef.scissors.listeners.Startup;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDABuilder;
 import net.dv8tion.jda.api.entities.SelfUser;
+import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
+import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import net.dv8tion.jda.api.requests.GatewayIntent;
 import okhttp3.OkHttpClient;
+import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -52,7 +55,6 @@ public class Scissors {
                 checkedIssues = new JiraCheckLoop.CheckedIssues(new ArrayList<>(), new ArrayList<>());
             LOGGER.debug("Retrieved previous checked issues: {}", checkedIssues);
             startJiraCheckLoop(checkedIssues);
-            DevGuild.postFixedIssues();
         } catch(InterruptedException e) {
             LOGGER.warn("The thread was interrupted!");
         }
@@ -111,5 +113,18 @@ public class Scissors {
 
     private static JiraCheckLoop.CheckedIssues getCheckedIssues() {
         return Resources.getJsonFromFile(CHECKED_ISSUES_FILE_NAME, JiraCheckLoop.CheckedIssues.class);
+    }
+
+    static {
+        if(Environment.IS_STAGING) Scissors.DISCORD_API.addEventListener(new ListenerAdapter() {
+            @Override
+            public void onMessageReceived(@NotNull MessageReceivedEvent event) {
+                if(event.getChannel().getIdLong() != DevGuild.getStatusLogChannel().getIdLong()) return;
+                if(event.getAuthor().getIdLong() != Messages.MY_USER_ID) return;
+                String update = event.getMessage().getContentRaw().replace(Scissors.botMention(), "").strip();
+                event.getMessage().delete().queue();
+                DevGuild.postFixedIssues(update);
+            }
+        });
     }
 }
