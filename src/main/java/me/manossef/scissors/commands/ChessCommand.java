@@ -4,6 +4,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.LiteralMessage;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import me.manossef.scissors.Scissors;
 import me.manossef.scissors.arguments.UserArgumentType;
 import me.manossef.scissors.commands.core.CommandSource;
 import me.manossef.scissors.commands.core.Commands;
@@ -76,7 +77,8 @@ public class ChessCommand {
             }
         }
         source.sendSuccess("Starting a chess game with " + user.getAsMention(), true);
-        new Chess(source.user(), user, source.channel());
+        if(Scissors.RANDOM.nextBoolean()) new Chess(source.user(), user, source.channel());
+        else new Chess(user, source.user(), source.channel());
         return 1;
     }
 }
