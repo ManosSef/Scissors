@@ -15,4 +15,9 @@ public class InteractionIds {
     public static final String TTT_2_0 = "120";
     public static final String TTT_2_1 = "121";
     public static final String TTT_2_2 = "122";
+    public static final String CHESS_RESIGN = "30";
+    public static final String CHESS_DRAW_OFFER = "31";
+    public static final String CHESS_DRAW_ACCEPT = "32";
+    public static final String CHESS_DRAW_DECLINE = "33";
+    public static final String CHESS_DRAW_CLAIM = "34";
 }
